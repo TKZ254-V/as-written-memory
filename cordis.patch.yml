@@ -1,0 +1,257 @@
+# 《如我所书》记忆体系 —— DSH 插件挂载补丁
+#
+# 用法：把本包加入 profile 后启用本 bundle；或把下面这段 insert 复制到
+# profile 自己的 cordis.patch.yml / $DSH_HOME/cordis.patch.yml。
+#
+# 1.2.0 主桌模型：主桌是「明确锁定的前台桌」——运行/front-desk.json 的 current 且 source='front-desk'。
+#   只有当前主桌能改人格（write_persona / revert_persona_import）与发起换桌（move_front_desk）；
+#   自动选择与下面的 mainSessionId 只兜底默认收件、不赋主桌权限；没有明确主桌时需管理员在
+#   「设置 → 主桌（前台桌）」用「急救改派 / 锁定主桌」指定一张顶层桌（必填原因 + 二次确认）。
+#   mainSessionId 仍保留、不改写；界面入口为 DSH 0.3.0-rc.4 的左侧栏全局「档案楼」面板。
+#
+# 1.2.1：作息表只归当前主桌（add_schedule / remove_schedule / agree_schedule），同一 HH:mm 全屋唯一；
+#   任何智能体不能直接写 人格/作息表.json（应走 add_schedule / remove_schedule）。
+#
+# 1.2.4：醒来页——当前主桌每次会话第一次进入步骤时，插件注入一次只读索引（人格首行 / 作息表 /
+#   最近 3 段记忆 / 日记线索）；只发给明确锁定的当前主桌，每会话一次；由 features.returningPage 控制。
+#
+# 1.2.5：作息表分地基（醒来 / 睡觉 / 吃饭：不可删、文字固定、只能改时间）与自由两类；
+#   醒来页改为「纯清单」（只说家里放着什么，不摘正文、不写工具名），挂在「醒来」地基条上，
+#   每天第一次主桌会话醒来时投一次并按天持久化（运行/returning.json，重启 / 重载不重投）。
+#   另：双份印象卡（人对你的印象卡归管理员写、主会话只读）+ ## 小习惯；0 级宪法不再安装自动播种，
+#   改为管理员与主会话共同起草、双方各自签署才生效（0级宪法/草案.md + 状态.json + 历史/）；
+#   称呼按方向拆分归属（对智能体的称呼管理员改；对管理员的称呼主会话写在「我这个人」里，管理员只读）；
+#   整屋快照按约定包含黑盒，黑盒里有文件时须主会话用 agree_house_move 同意才打包（30 分钟窗口）。
+#   工具 32（新增 update_schedule / propose_constitution / sign_constitution / agree_house_move）。
+#
+# 1.2.6：管理员写的「人对你的印象卡」只留一个框——「管理员对智能体的看法」（不分段、不追加观察，
+#   随时整段重写；updateHumanImpression({ view })）；主会话那份「印象卡」仍是两段式（observe / consolidate）。
+#
+# 1.2.7：只改文案与语气，不改行为：工具描述 / 守卫拒绝理由 / 通知软化，界面「声明打开」改叫「跟它说一声」；
+#   醒来页改成「今天是……，这是你今天第一次睡醒。桌上放着的这些，是你睡前留下的：……」。
+#   不做自动召回（recall 仍是工具，由智能体自己判断），不做心跳唤醒 / 主动开口。
+#
+# 1.2.8：作息表地基自带留白（起床 15 分钟、吃饭 30 分钟、睡觉到醒来至少 5 小时）；
+#   地基彼此不重叠，睡觉到醒来这一整段不排自由条目（起床 / 吃饭留白里可放自由条目）。
+#   新增一次性「明日醒来」：日终归档后递小纸条问一句「明天要不要晚点起床？」，
+#   主会话用 set_tomorrow_wake 定只改明天一天的醒来时间（存 运行/returning.json 的 tomorrowWake）。
+#   醒来页不再列小习惯（## 小习惯 与 checkin 作为可选保留，不强制、不统计、不进摘要）。
+#   可见文案改名：通知 → 小纸条、审计 → 记事簿（内部 kind / 存储目录 审计/ / 方法名不动）。工具 33。
+#
+# 1.2.9：界面支持深色 / 浅色主题可选。默认仍是深色「星穹书册」；「设置 → 外观」或顶栏右侧
+#   可切到浅色「晨光纸页」（米白纸底 + 深棕墨字 + 古铜金）。选择只记在当前浏览器的
+#   localStorage（键 ru-wo-su-shu:theme），不写入档案楼、不改宿主主题设置；工具 / 远端方法 / 数据不变。
+#
+# 1.2.10：设置 → 名字与封面 可单独修改四处界面文字：封面标题、封面题记、左上角印记、书侧名字；
+#   留空 = 恢复该项默认（印记上限 4 字、书侧名字 / 封面标题各 12 字、封面题记 80 字可换行）；
+#   记在当前浏览器 localStorage（键 ru-wo-su-shu:branding），不改插件名 / 数据目录 / 工具 / 远端方法。
+#
+# 1.2.11：作息提醒补投——主桌不在线时没送到的吃饭提醒与自由纸条（存 运行/schedule-missed.json），
+#   在下次醒来或回到主桌时合成一份补上（只补当天、只补没送到、睡觉不补；已送到没照做的不追）；
+#   第一次醒来超过 15 分钟缓冲会提一句「睡过头了」，原因留给管理员。
+#   作息提醒不再写入普通 pending 队列；工具 / 远端方法数量不变。
+#
+# 1.2.12：醒来超时只陈述时间差——「原本 HH:mm 醒，现在 HH:mm 了，晚了多久。怎么睡过去的，可以问问管理员。」
+#   不再写「你睡过头了」；补投的自由纸条也从「今天睡过了没赶上」改为中性的「今天没赶上」。
+#   只改文案，工具 / 远端方法 / 数据格式 / 行为不变。
+#
+# 1.3.0：记忆段「不想提起」——运行/memory-rest.json 只记编号，不改记忆段正文；recall 默认跳过，
+#   可用 includeRest 显式翻出；管理员档案楼默认折叠只留入口，翻开要先请求，主会话 agree_memory_rest_open
+#   同意后进入 30 分钟窗口（请求 24 小时内有效），未同意 read / memoryRest / 通用读工具都拦住。
+#   侧桌留言——新工具 leave_side_note：每桌每天一张、最多 300 字、全屋每天最多 8 张，只补当天；
+#   主桌第一次醒来时并进醒来页，之后回到主桌单独合成一张小纸条（不是指令、不唤醒侧桌）。
+#   记事簿：安全审计（访问 / 红线 / 权限 / 同意动作）默认显示，行为记录（写类 / 设置 / 通知 / rofm / 压缩）默认折叠；
+#   只是显示层，记录都还在。人对你的印象卡：管理员侧「人格 → 人对你的印象卡」新增「允许它看」（15 分钟窗口），
+#   主会话 read_persona 默认只返回 locked 状态与元信息，不泄露正文；同意后窗口内才返回正文并记 human-impression-read。
+#   接口：工具 33 → 36（set_memory_rest / agree_memory_rest_open / leave_side_note）；远端方法 54 → 57、写方法 31 → 33
+#   （memoryRest / requestMemoryRestOpen / allowHumanImpressionRead）。新增运行状态文件：运行/memory-rest.json、运行/side-notes.json。
+#   不做自动召回、不做心跳唤醒；既有数据无需迁移。
+
+# 1.4.0：公共区域——最多三间房。每间房就是数据根下 `公共区域/<门牌>/` 一个新文件夹，
+#   门牌里放一段描述（`.门牌.json`，只有描述与待回应的删房请求，不记时间 / 作者）。
+#   管理员与智能体都能开房、改名、改描述、放 / 删文件与图片；不写记事簿、不进档案楼 / 索引 / recall、不留版本。
+#   删掉整间房要双方同意：管理员界面发起 → 主会话 agree_public_room_delete；智能体 request_delete_public_room
+#   → 管理员界面点同意。自己不能同意自己发起的那一份；删单件东西不需要同意。
+#   整屋快照与退房行李包会带走 `公共区域/`（manifest 写入 includesPublicArea / counts.publicArea）；
+#   旧包没有公共区域标记，覆盖入住时保留目的地已有的公共区域。
+#   接口：工具 36 → 44（list_public_rooms / write_public_room / put_public_file / read_public_file /
+#   delete_public_file / request_delete_public_room / agree_public_room_delete / cancel_delete_public_room）；
+#   远端方法 57 → 66、写方法 33 → 40（publicArea / createPublicRoom / updatePublicRoom / putPublicFile /
+#   readPublicFile / deletePublicFile / requestPublicRoomDelete / decidePublicRoomDelete / cancelPublicRoomDelete）。
+#   新目录 `公共区域/` 随家创建；旧数据无需迁移。公共区域本身不进档案楼，也不写记事簿。
+
+# 1.4.1：DSH 侧栏入口显示「书侧名字」（设置 → 名字与封面 → brandTitle，默认「如我所书」），
+#   不再写死「档案楼」；保存改名后立即重新注册侧栏入口（事件 `ru-wo-su-shu:branding-changed`），标签立刻更新。
+#   点侧栏入口先显示书册封面（嵌在 DSH 主区里，不遮 DSH 侧栏）；「翻开档案」进内页；
+#   内页顶栏「返回封面」可再回去；从侧栏切走再回来重新显示封面。工具 / 远端 / 数据格式不变。
+
+# 1.5.0：换桌消息会进入对应桌正文并唤醒目标桌（空闲 followup / 忙时 steer；离线留在 outbox 等补投），
+#   不再只 inject 到后台。每次成功换桌（管理员征询获同意 / 智能体自行换桌 / 急救改派）都向旧、新两桌
+#   各递一张对那桌说话的知会小纸条并唤醒。当前主桌的智能体每天最多自己发起 1 次换桌（只算 move_front_desk，
+#   按 timeZone 自然日；管理员征询与急救改派不占次数；超限记 front-desk-agent-move-limited）。
+#   move_front_desk 的 target 不再必填，新增 newDesk: true + 可选 title：通过宿主 sessionController.create
+#   在当前桌所在工作区新开一张顶层会话再搬过去（0.2.1 缺 sessionController 时明确拒绝 newDesk）。
+#   工具仍 44，远端仍 66 / 写 40；运行/front-desk.json 新增可选 agentMoves 字段；旧数据无需迁移。
+
+# 1.5.1：普通换桌（发起征询 / 征询同意 / 自行换桌 / 新开桌）在切换时先通过 sessionController.resolveAgent
+#   把冷的旧 / 新桌恢复成在线 Agent，再 followup 同时唤醒两张桌（旧桌正在作答时仍 steer）。
+#   急救改派只恢复并唤醒新主桌；旧主桌可能已经坏掉 / 收不到消息，不强行复活（在线照常投递，离线留 outbox）。
+#   缺 resolveAgent（0.2.1）或恢复失败 / 超时则照旧留 outbox 等上线补投。工具 / 远端 / 数据格式不变。
+#
+# 1.6.0：作息表分「底表」与「当天」。人格/作息表.json 升 v3：entries 是底表，days[YYYY-MM-DD] 是当天草稿
+#   （最近 31 天）；今天排过用今天的，没排过照底表；不绑桌（没有 deskId / sessionId），只有当前主桌能改。
+#   第一次醒来今天还没排时，醒来页多一句「今天还没安排；先照底表铺着」。
+#   add_schedule / update_schedule / remove_schedule 新增可选 scope（默认 today；base 改长期底表）；
+#   第一次改今天会把底表抄成今天的草稿、不动底表。自由条目可选 durationMinutes（1–1440，0=清除），
+#   只作参考：不催结束、不强制、不参与冲突拒绝；地基条目不能设。工具仍 44、远端仍 66 / 写 40。
+#
+# 1.6.1：地基三类（醒来 / 睡觉 / 吃饭）可各自选「照旧」或今天改时间：新增 plan_today（工具 44 → 45）。
+#   days[date].inherit = {wake, sleep, meals}；true 的类沿用底表当前值（底表变了今天跟着变），false 才用
+#   今天自己的时间；plan_today({}) = 三项全照旧也算今天排过（写 plannedAt）；改某类地基会切成今天覆盖。
+#   旧 1.6.0 当天草稿缺 inherit 时仍按旧快照读；旧 v1 / v2 底表照读，不迁移；远端仍 66 / 写 40。
+#   作息提醒到点（仅到点）若主桌冷着，先用 sessionController.resolveAgent 恢复（10 秒超时）再
+#   followup / steer 送进正文；旧宿主 / 失败 / 超时仍落 missed / 补投。没到点不唤醒，没把自由条目塞进
+#   醒来页，也没加漏分钟追补窗口。
+#
+# 1.7.0：主桌可以托付侧桌：新增 ask_desk（工具 45 → 46；只有当前主桌能调用）。
+#   target 认 sessionId / 短标 / 桌名（别的顶层桌，不能是自己）；message 最多 4000 字；waitSeconds 默认 60 /
+#   最多 120（0 = 送到就回）。冷侧桌先经 sessionController.resolveAgent 恢复再 followup / steer；
+#   等到回话就随工具结果带回（replied / input-required / done-empty / blocked / reply-failed），
+#   没等到先回 pending，回话时把「〔如我所书·侧桌回话〕」另递回原主桌（后台等待只在进程内，最长 10 分钟）。
+#   不换主桌（front-desk.json 的 current 不动）、不改作息表、不唤醒别的桌、不占换桌额度、不落新数据文件；
+#   封存时也被拦。旧宿主没有 wait 时只返回 sent；冷桌叫不醒会明确报错。远端仍 66 / 写 40。
+#
+# 1.7.1：把「托付」改成「去某桌办点事」：ask_desk → go_to_desk（工具仍 46，不保留旧名），
+#   message → task；送过去的纸条是「〔如我所书·来这边办点事〕」；回来是「〔如我所书·从「某桌」回来〕」；
+#   id 前缀 dg- → go-；审计 kind desk-delegation-* → go-to-desk-started / go-to-desk-returned / go-to-desk-failed
+#   （旧 kind 仍保留中文标签并标「（旧）」）；main-desk-denied action 改 go-to-desk。机制、状态名、等待逻辑、
+#   边界与 1.7.0 相同；无新数据文件、不迁移；远端仍 66 / 写 40。
+#
+# 1.7.2：rofm 日终归档后顺手生成「桌报」运行/desk-digest.json（最近 7 天；只做确定性提取，不调模型）：
+#   当天除当前主桌外每张有对话的顶层桌留桌名 / 短标 / 条数 / 起止时间 / 最后一次听到的真人用户话（≤50 字）/
+#   最后一次说出的回复（≤100 字）；主桌、子代理、系统注入提示不算。第二天第一次醒来的醒来页会以第一人称附
+#   「昨天我还在另外 N 张桌留下过记录：……最后我听到……最后我说……」（最多 3 张桌；没有桌报则与旧版一致）。
+#   rofm.run / rofm_run 多 deskDigest；直接改运行/desk-digest.json 会被写守卫拦（desk-digest-state-write）。
+#   工具仍 46、远端仍 66 / 写 40；无数据迁移；客户端构建不变。
+#
+# 0.1.0：第一份公开发行版（内部基线 1.7.2；版本号从 0 起）。工具表减重只改说明文字：
+#   46 个工具名 / 参数 / 类型 / 必填 / 枚举 / 范围与行为都不变（参数结构签名一致）；
+#   顶层说明 8,648 → 5,592 字，参数说明 2,339 → 1,765 字，版本沿革移出工具表。
+#   无新数据文件、不迁移；远端仍 66 / 写 40；客户端源码未改，仅重建让封面版本变 0.1.0。
+#
+# 0.2.0：醒睡接力 + 只读作息日历（工具 46 → 47，新增 set_next_wake_sleep；新文件 人格/醒睡接力.json）：
+#   醒来 → 睡去 成对，睡去 → 下一次醒来 是休息段；可多对、一棒一棒定。5 小时按「前一天最后一次睡 →
+#   今天第一次醒来」；第一次醒投醒来页；旧表的醒来 / 睡觉只作参考（旧表与旧工具保留，不改旧数据）。
+#   吃饭仍由旧表提醒，只提醒不自动挪。管理员侧「醒睡日历」/ list_schedule 的 month 只读回看最近 31 天。
+#
+# 0.2.1：补上装好后的最后一步——插件加载后若还没有任何醒睡事件，给主桌递一条一次性的
+#   「醒睡接力可以开始了」提醒（运行/relay-onboarding.json 记录是否已提醒；已启用 / 已提醒过，
+#   重启或热载都不再发）。它只提醒，不自动写接力，也不动旧表；工具仍 47、远端仍 66 / 写 40。
+#   新增 lib/relay-onboarding.js；说明里补上「怎么开始醒睡接力」。
+#
+# 0.2.2：rofm 表层 / 里层不再把 tool-call / tool-result 算成「附件」；
+#   只有思考 + 工具调用、没有对白正文的助手轮不再在表层写成空行/「附件 N 个」；
+#   里层保留思考、工具调用与结果（真实 image 仍算附件）。用备份重做了 12-21 的表/里。
+#   工具仍 47、远端仍 66 / 写 40；新增 scripts/verify-archive.mjs。
+#
+# 0.2.3：接力里的「醒来」也到点提醒（与睡去一样，仍是提醒不是任务）；醒来页仍只在当天
+#   第一次实际醒来时投，到点提醒不替代它。每次醒来（含小睡）到点提醒、同一事件一次；
+#   错过不补（吃饭 / 自由条目仍补投）。旧表模式不变：旧表醒来条仍只是投递口、不按钟点。
+#   改 lib/schedule-relay.js 与 scheduler 等；工具仍 47、远端仍 66 / 写 40。
+#
+# 0.3.0：退房分清「人 / 屋 / 档案」并真正收钥匙；人格每次改写前留完整旧版；工具改为智能体自己的
+#   工具单（core 9 + tool_shelf；其余按组拿放；待同意自动浮出）。退房包只带人（人格含历史、档案楼、
+#   钥匙扣、索引、三间空间与个人设置）；公共区域、0级宪法与其余运行态留旧屋；审计/备份逐项
+#   leave|take|destroy；备份默认留 15 份、平时只标红、打包才带最新 15 份并打成可校验还原的 tar.gz；
+#   打包校验后由管理员确认收到才永久封存旧屋（seal.json retired）、关桥 / 废令牌 / 停调度，destroy 才删。
+#   工具 47 → 48；远端 66 → 67 / 写 40 → 41（confirmCheckoutDelivered）；新数据 人格/历史/、
+#   运行/tool-shelf.json；旧数据不迁移，旧退房/整屋包仍可读可入住。0.3.1 的休息段输入框任务条 / 临时醒着 /
+#   自动回睡见 README.md；0.3.1 / 0.3.0 说明已归档。
+#
+# 0.4.0：新增「运行 → 阁楼」与顶层 阁楼/ 目录。太久没用的记忆段（默认保留 6 个月 = 180 天，且关键词
+#   至少一个并全部为钥匙扣「冷 / 沉」档；标「不想提起」的不搬）与旧的一层原文（默认保留 3 个月 = 90 天，
+#   当天表 + 里成对；导入件不搬）搬进 阁楼/；册子.md / 册子.json 记下每次时间、门槛与数量；搬走后重建
+#   索引不再进 recall；整屋包 / 退房包都带 阁楼/（counts.attic）；册子每条可整笔搬回（atticRestore，
+#   先预检、失败回滚）。远端 70 → 74 / 写 43 → 45：attic、atticSweep、atticRestore、atticRead；
+#   新审计 kind attic-swept / attic-restored。界面确认前按当前门槛重取预览。工具数不变（仍 48）。
+#
+# 0.4.1：日终小纸条多一句「今天有想留下的话吗？有就写两句，没有就早点睡。另外明天打算几点起？」；
+#   rofm 每次真实归档后自动读回对账（report.selfCheck；error 进 report.errors），运行 → rofm 新增
+#   归档自检 / 运行自检、历史报告自检列；远端 74 → 75（只读 rofmSelfCheck，写仍 45）。新增
+#   lib/rofm-check.js、scripts/verify-rofm-check.mjs；修记忆段写入后的索引摘要 / 原文关键词同步。
+#   工具仍 48。0.4.0 文档已归档。
+
+# 所有 config 字段都可省略，省略即取默认值（见 README.md「配置」）。
+- insert:
+    - id: ru-wo-su-shu
+      name: dsh-ru-wo-su-shu
+      config:
+        # 档案楼根目录；留空 = $DSH_HOME/ru-wo-su-shu（否则 ~/.dsh/ru-wo-su-shu）
+        root: ""
+        # 归档与小纸条使用的时区；留空 = 系统时区
+        timeZone: ""
+        # rofm 日终运行时间（本地 HH:mm）
+        # 这一项也可以在界面的 rofm 视图里改：写 <root>/运行/daily-at.json 覆盖它，
+        # 改完立刻生效、不用重启；界面「恢复默认」会删掉那个覆盖文件，回到这里的值。
+        dailyAt: "23:55"
+        # 归档“日”的起点小时（0 = 自然日）
+        dayStartHour: 0
+        # 备份窗口起点：昨天该小时（补充昨天 17 点之后的备份）
+        backupSinceHour: 17
+        # 停机后最多补跑多少天
+        maxCatchUpDays: 7
+        # 启动时若错过了上一次日终运行则补跑
+        catchUpOnStart: true
+        # 声明与检测的去重窗口（毫秒，2–5 分钟）
+        dedupWindowMs: 180000
+        # 私人日记目录轮询间隔（毫秒，0 = 关闭轮询，仅依赖 fs.watch）
+        watchIntervalMs: 10000
+        # 旧的主会话 ID（默认收件的配置兜底）；留空 = 没有明确主桌 / 运行期指针时自动选择最近活跃的根会话。
+        # 1.1.0 起，实际默认收件由「设置 → 前台桌」写入 运行/front-desk.json，优先于这里。
+        # 1.2.0 起只有该文件的 current（source='front-desk'）才是主桌、才有主桌权限；
+        # 这里只兜底默认收件（对应会话在线时），不赋主桌权限、不自动改写。
+        mainSessionId: ""
+        # 周日回看本周共同日记的提醒
+        weeklyReview:
+          enabled: true
+          weekday: 0
+          time: "20:00"
+        # 管理员界面
+        ui:
+          # 启动本机回环界面桥（只监听 127.0.0.1，令牌随进程生成）
+          enabled: false
+          # 监听地址：只允许 127.0.0.1 / ::1 / localhost
+          host: "127.0.0.1"
+          # 监听端口：0 = 随机可用端口（实际端口写在 运行/ui-bridge.json）
+          port: 0
+        # 上下文压缩：到阈值就把久远的对话压成摘要，保留最近几轮
+        compaction:
+          # 是否启用自动压缩
+          enabled: true
+          # 达到窗口的多少比例就压缩（0.65 = 65%）
+          thresholdRatio: 0.65
+          # 保留最近多少轮真人对话不压缩
+          keepRounds: 6
+          # 上下文窗口（token）；0 = 用宿主报告的窗口，宿主没报就按 fallbackContextWindow（1M）
+          contextWindow: 0
+          # 每次压缩后发给触发压缩的那张桌的一句话（1.1.0 起不再一律发主会话）
+          notice: "如我所书又翻过了一页，记忆已经收录到记忆楼"
+          # 压缩前先跑一次 rofm 归档
+          archiveBeforeCompact: true
+          # 告知是否唤醒触发压缩的那张桌（false = 只进上下文，不触发新一轮对话）
+          wake: false
+        # 称呼按方向分两份、各归各的主人（不需要在这里配）：
+        #   管理员 → 智能体的称呼（旧称 AI 并入智能体）在「设置 → 称呼」里改 → <root>/运行/terms.json
+        #   智能体 → 管理员的称呼由主会话写在 <root>/人格/我这个人.md 的 ## 称呼 里，管理员只读
+        # 分步开关（第二步能力）
+        features:
+          fileChanged: true
+          memorySegments: true
+          keyringTiers: true
+          constitutionGuard: true
+          # 每个会话开头由插件注入一次 0 级宪法；默认 false——全局 AGENTS 本来就在 DSH 指令链上，
+          # DSH 每轮自己注入，插件不重复；宿主不注入时可打开
+          constitutionInject: false
+          # 当前主桌每天第一次醒来时注入一次「醒来清单」（纯清单，挂在作息表「醒来」地基条上）；
+          # 默认 true，只发给明确锁定的当前主桌，按天持久化（运行/returning.json，重启 / 重载不重投）
+          returningPage: true
