@@ -275,6 +275,15 @@ console.log('5. ui-service：restState / leaveRestLetter / deleteRestLetter / re
 	check('醒来后 ui-service 留话被拒', wakeErr.includes('现在不在休息段'))
 	const previewLeft = await withNow(T.afterWake, () => svc.leaveRestLetter({ text: '预览里留的话', preview: true }))
 	check('界面预览（preview=true）允许不在休息段时留话，仍待领取、不标记休息段', previewLeft.resting === false && previewLeft.letters.some((l) => l.text === '预览里留的话' && l.time === '08:05') && readFileSync(paths.restLetters, 'utf8').includes('"restSince": null'))
+	const noHubAdmin = svc.hubAdmin()
+	check('未传 hub 时管理页返回可展示的不可用状态', noHubAdmin.available === false && typeof noHubAdmin.reason === 'string')
+	let hubUpdateErr = ''
+	try {
+		svc.updateHubSlot({ slot: 'ear-mouth', eventEnabled: false })
+	} catch (e) {
+		hubUpdateErr = e.message
+	}
+	check('未传 hub 时槽位写操作明确报错', hubUpdateErr.includes('中枢管理接口'))
 	rmSync(root, { recursive: true, force: true })
 }
 
@@ -353,6 +362,9 @@ console.log('7. 远端契约')
 	check('REMOTE_METHODS 登记 restState / leaveRestLetter / deleteRestLetter', ['restState', 'leaveRestLetter', 'deleteRestLetter'].every((name) => REMOTE_METHODS.some((m) => m.name === name)))
 	check('两个写方法登记在 REMOTE_WRITE_METHODS', REMOTE_WRITE_METHODS.includes('leaveRestLetter') && REMOTE_WRITE_METHODS.includes('deleteRestLetter'))
 	check('remote 契约里 restState 无参，leave 需要 text，delete 需要 id', REMOTE_METHODS.find((m) => m.name === 'restState')?.params === null && REMOTE_METHODS.find((m) => m.name === 'leaveRestLetter')?.params?.text?.required === true && REMOTE_METHODS.find((m) => m.name === 'deleteRestLetter')?.params?.id?.required === true)
+	check('中枢管理三方法已登记', ['hubAdmin', 'updateHubSlot', 'refreshHub'].every((name) => REMOTE_METHODS.some((m) => m.name === name)))
+	check('槽位更新与节律刷新属于写 / 动作方法', REMOTE_WRITE_METHODS.includes('updateHubSlot') && REMOTE_WRITE_METHODS.includes('refreshHub'))
+	check('hubAdmin 无参，updateHubSlot 需要 slot/eventEnabled', REMOTE_METHODS.find((m) => m.name === 'hubAdmin')?.params === null && REMOTE_METHODS.find((m) => m.name === 'updateHubSlot')?.params?.slot?.required === true && REMOTE_METHODS.find((m) => m.name === 'updateHubSlot')?.params?.eventEnabled?.type === 'boolean')
 }
 
 for (const root of tempRoots) {

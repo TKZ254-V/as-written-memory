@@ -4571,3 +4571,136 @@ option {
 		flex-basis: 100%;
 	}
 }
+
+/* ===== 设置页：中枢 / 已接入器官 ===== */
+.hub-admin {
+	gap: 14px;
+}
+
+.hub-section {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	min-width: 0;
+}
+
+.hub-section-head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 12px;
+	flex-wrap: wrap;
+}
+
+.hub-section-head h4 {
+	margin: 0;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.hub-slot-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+	gap: 10px;
+}
+
+.hub-slot {
+	min-width: 0;
+}
+
+.hub-slot-paused {
+	border-color: color-mix(in srgb, var(--warn) 42%, var(--line-2));
+	background: color-mix(in srgb, var(--warn-weak) 58%, var(--bg-2));
+}
+
+.hub-slot-blank {
+	border-style: dashed;
+	background: color-mix(in srgb, var(--bg-1) 72%, transparent);
+}
+
+.hub-slot-blank .note {
+	margin: 2px 0 0;
+}
+
+.hub-module {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+
+.hub-module-name {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.hub-module-name .mono {
+	color: var(--ink-3);
+	font-size: 12px;
+}
+
+.hub-slot-actions {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+	margin-top: 2px;
+}
+
+.hub-event-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	max-height: 320px;
+	overflow: auto;
+	border: 1px solid var(--line-1);
+	border-radius: var(--r-md);
+	background: var(--bg-1);
+}
+
+.hub-event-item {
+	display: grid;
+	grid-template-columns: 150px minmax(0, 1fr);
+	gap: 10px;
+	padding: 9px 12px;
+	border-bottom: 1px solid var(--line-1);
+}
+
+.hub-event-item:last-child {
+	border-bottom: 0;
+}
+
+.hub-event-item time {
+	color: var(--ink-3);
+	font-size: 12px;
+	padding-top: 1px;
+}
+
+.hub-event-item > div {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.hub-event-item strong {
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.hub-event-item .note {
+	overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+	.hub-event-item {
+		grid-template-columns: 1fr;
+		gap: 3px;
+	}
+
+	.hub-event-list {
+		max-height: 260px;
+	}
+}

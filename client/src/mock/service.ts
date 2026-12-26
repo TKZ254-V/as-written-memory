@@ -29,6 +29,7 @@ import type {
 	FrontDeskPending,
 	FrontDeskTemplates,
 	FrontDeskView,
+	HubAdminView,
 	HumanImpressionUpdateResult,
 	AllowHumanImpressionReadResult,
 	MemoryRestRequestResult,
@@ -197,6 +198,10 @@ export function createMockService(): UiService {
 	} = { sealed: false, at: null, note: '' }
 	/** 示例数据：默认 17 份备份（>15），让搬家页能看到标红提示。 */
 	let mockBackupRuns = 17
+	const hubScheduleOffSlots = new Set<string>()
+	const hubConnections: NonNullable<HubAdminView['connections']> = [
+		{ version: 1, kind: 'connected', at: '2026-12-26T01:10:00.000Z', slot: 'ear-mouth', moduleId: 'dsh-ru-shi-wo-wen', name: '如是我闻', moduleVersion: '0.1.0', reason: 'registered' },
+	]
 	const mockBackupStats = () => {
 		const keep = 15
 		const totalRuns = mockBackupRuns
@@ -2276,6 +2281,95 @@ export function createMockService(): UiService {
 		async deleteRestLetter(): Promise<RestState> {
 			assertWritable()
 			throw new Error('示例数据里没有休息时留言')
+		},
+
+		async hubAdmin(): Promise<HubAdminView> {
+			const slotDefs = [
+				{ slot: 'ear-mouth', title: '耳 + 口', summary: '听作息通道，收到日终信号后落盘自己的运行账。', generic: false, module: { id: 'dsh-ru-shi-wo-wen', name: '如是我闻', version: '0.1.2', capabilities: ['listen', 'speak', 'rest-state-reader', 'rhythm-event-listener', 'daily-close-handler'] } },
+				{ slot: 'eyes', title: '眼', summary: '看屏幕、页面与画面；与其他槽位不互斥。', generic: false, module: null },
+				{ slot: 'hands-feet', title: '手 + 脚', summary: '操作界面、移动与执行；合体槽。', generic: false, module: null },
+				{ slot: 'blank-1', title: '空白槽位', summary: '通用空位；器官接入后显示其身份。', generic: true, module: null },
+				{ slot: 'blank-2', title: '空白槽位', summary: '通用空位；器官接入后显示其身份。', generic: true, module: null },
+				{ slot: 'blank-3', title: '空白槽位', summary: '通用空位；器官接入后显示其身份。', generic: true, module: null },
+				{ slot: 'blank-4', title: '空白槽位', summary: '通用空位；器官接入后显示其身份。', generic: true, module: null },
+			] as const
+			const resting = false
+			return {
+				available: true,
+				package: 'dsh-ru-wo-su-shu',
+				version: '0.9.4',
+				title: '如我所书 · 中枢',
+				service: 'shengWuZhong',
+				namespace: 'shengWuZhong',
+				protocol: 1,
+				scheduleOffSlots: [...hubScheduleOffSlots],
+				disabledSlots: [...hubScheduleOffSlots],
+				connections: clone(hubConnections),
+				lifecycleFile: '运行/中枢/器官接入记录.jsonl',
+				management: {
+					scheduleToggle: true,
+					slotToggle: true,
+					rhythmRefresh: true,
+					lifecycleLimit: 50,
+					scheduleGate: true,
+					dailyCloseSignal: 'daily-close',
+					scheduleBoundaryEvents: ['sleep', 'rest-start', 'rest-end', 'wake'],
+					scheduleEvents: ['sleep', 'rest-start', 'rest-end', 'wake', 'reminder'],
+					organEvents: ['sleep', 'rest-start', 'rest-end', 'wake', 'reminder', 'daily-close'],
+					note: '开关只停止继续向该器官传递作息 / 节律信息，不断开插件登记，也不影响醒来页主动采集；真实 rofm 日终（含停机补跑）成功后会另发 daily-close 信号。接入记录只保存器官真实接入与断开，器官自身运行账由器官插件记录。',
+				},
+				state: {
+					resting,
+					phase: 'active',
+					day: '2026-12-26',
+					time: '10:30',
+					timeZone: 'Asia/Shanghai',
+					window: '23:30–07:30',
+					relayActive: true,
+					mainDesk: { sessionId: 'desk-main', locked: true, title: '主桌', source: 'front-desk' },
+					next: { kind: 'sleep', date: '2026-12-26', time: '23:30', source: 'schedule' },
+				},
+				slots: slotDefs.map((item, order) => {
+					const scheduleEnabled = !hubScheduleOffSlots.has(item.slot)
+					return {
+						slot: item.slot,
+						order,
+						title: item.title,
+						summary: item.summary,
+						reserved: item.slot === 'eyes' || item.slot === 'hands-feet',
+						generic: item.generic,
+						overlaps: [],
+						scheduleEnabled,
+						eventEnabled: scheduleEnabled,
+						schedulePaused: resting,
+						deliveryState: !item.module
+							? 'empty'
+							: !scheduleEnabled
+								? 'schedule-off'
+								: resting
+									? 'schedule-paused'
+									: 'active',
+						filled: Boolean(item.module),
+						available: !item.module,
+						blockedBy: null,
+						module: item.module
+							? { ...item.module, slot: item.slot, registeredAt: '2026-12-26T01:10:00.000Z', hasOnEvent: true, hasWakeContent: false }
+							: null,
+					}
+				}),
+			}
+		},
+
+		async updateHubSlot(params: { slot: string; eventEnabled: boolean; reason?: string }): Promise<HubAdminView> {
+			assertWritable()
+			if (params.eventEnabled) hubScheduleOffSlots.delete(params.slot)
+			else hubScheduleOffSlots.add(params.slot)
+			return this.hubAdmin()
+		},
+
+		async refreshHub(): Promise<HubAdminView> {
+			assertWritable()
+			return this.hubAdmin()
 		},
 
 		async updateDailyAt(params: { dailyAt?: string; reset?: boolean }) {

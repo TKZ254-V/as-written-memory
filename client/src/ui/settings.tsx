@@ -3,7 +3,16 @@
  * @module
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { CleanupPreview, CleanupResult, ConfigView, FrontDeskTemplates, FrontDeskView } from '../types.ts'
+import type {
+	CleanupPreview,
+	CleanupResult,
+	ConfigView,
+	FrontDeskTemplates,
+	FrontDeskView,
+	HubAdminView,
+	HubConnectionEvent,
+	HubSlotView,
+} from '../types.ts'
 import type { ViewProps } from '../App.tsx'
 import { DEFAULT_TERMS, term, useTermsContext } from '../terms.tsx'
 import { useTheme } from '../theme.tsx'
@@ -16,7 +25,7 @@ import {
 	useBranding,
 } from '../branding.tsx'
 import type { Branding, BrandingKey } from '../branding.tsx'
-import { Btn, Chip, ErrorBox, fmtBytes, fmtTime, KV, Panel } from './primitives.tsx'
+import { Btn, Chip, ErrorBox, fmtBytes, fmtTime, KV, Panel, Spinner } from './primitives.tsx'
 
 const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
 
@@ -1408,6 +1417,366 @@ function BrandingPanel(props: { toast: ViewProps['toast'] }) {
 	)
 }
 
+const HUB_CONNECTION_LABEL: Record<HubConnectionEvent['kind'], string> = {
+	connected: '接入',
+	disconnected: '断开',
+}
+
+const HUB_CONNECTION_REASON_LABEL: Record<string, string> = {
+	registered: '新接入',
+	're-registered': '同版本身份重登记',
+	replaced: '被新版本替换',
+	disposed: '插件释放',
+	'hub-disposed': '中枢关闭',
+}
+
+const HUB_CAPABILITY_LABEL: Record<string, string> = {
+	listen: '听事件',
+	speak: '可说话',
+	'rest-state-reader': '读休息状态',
+	'rhythm-event-listener': '节律监听',
+	'daily-close-handler': '日终收尾',
+}
+
+function hubConnectionDetail(event: HubConnectionEvent, slotTitles: Map<string, string>): string {
+	const parts: string[] = []
+	if (event.slot) parts.push(slotTitles.get(event.slot) ?? event.slot)
+	if (event.name || event.moduleId) parts.push(event.name || event.moduleId || '')
+	if (event.moduleVersion) parts.push(`v${event.moduleVersion}`)
+	if (event.reason) parts.push(HUB_CONNECTION_REASON_LABEL[event.reason] ?? event.reason)
+	return parts.filter(Boolean).join(' · ')
+}
+
+function HubSlotCard(props: {
+	slot: HubSlotView
+	slotTitles: Map<string, string>
+	busy: boolean
+	onToggle: (slot: HubSlotView, enabled: boolean) => void
+}) {
+	const { slot, slotTitles, busy, onToggle } = props
+	const overlaps = slot.overlaps.map((id) => slotTitles.get(id) ?? id).join('、')
+	const moduleName = slot.module?.name || slot.module?.id || ''
+	const scheduleOff = slot.scheduleEnabled === false || slot.eventEnabled === false
+	const schedulePaused = slot.schedulePaused === true && !scheduleOff
+	const compactBlank = slot.generic === true && !slot.module && !slot.blockedBy
+
+	const statusChip = !slot.module ? (
+		<Chip tone="mute">空槽位</Chip>
+	) : scheduleOff ? (
+		<Chip tone="warn">已接入 · 作息断传</Chip>
+	) : schedulePaused ? (
+		<Chip tone="warn">已接入 · 睡眠暂停</Chip>
+	) : (
+		<Chip tone="ok">已接入 · 作息通道中</Chip>
+	)
+
+	return (
+		<div
+			className={[
+				'stack-item hub-slot',
+				scheduleOff || schedulePaused ? 'hub-slot-paused' : '',
+				compactBlank ? 'hub-slot-blank' : '',
+			]
+				.filter(Boolean)
+				.join(' ')}
+		>
+			<div className="stack-item-head">
+				<span className="stack-item-title">{slot.title}</span>
+				{statusChip}
+				{slot.reserved ? <Chip tone="mute">预留</Chip> : null}
+				{slot.blockedBy ? <Chip tone="warn">与 {slotTitles.get(slot.blockedBy) ?? slot.blockedBy} 互斥</Chip> : null}
+			</div>
+			{!compactBlank ? <p className="note">{slot.summary}</p> : null}
+			{slot.module ? (
+				<div className="hub-module">
+					<div className="hub-module-name">
+						<strong>{moduleName}</strong>
+						<span className="mono">{slot.module.version}</span>
+					</div>
+					{slot.module.capabilities.length > 0 ? (
+						<div className="chips">
+							{slot.module.capabilities.map((capability) => (
+								<Chip key={capability} tone="accent">
+									{HUB_CAPABILITY_LABEL[capability] ?? capability}
+								</Chip>
+							))}
+						</div>
+					) : null}
+					<p className="note">
+						{slot.module.hasOnEvent ? '可接收作息通道与 rofm 日终信号' : '未注册事件回调'}
+						{slot.module.hasWakeContent ? ' · 可提供醒来页段落' : ''}
+						{slot.module.registeredAt ? ` · 接入于 ${fmtTime(slot.module.registeredAt)}` : ''}
+					</p>
+				</div>
+			) : (
+				<p className="note">
+					{slot.blockedBy
+						? `当前被「${slotTitles.get(slot.blockedBy) ?? slot.blockedBy}」占用；${overlaps ? `与 ${overlaps} 互斥。` : ''}`
+						: compactBlank
+							? '等待器官接入；接入后在此显示名称、版本和能力。'
+							: overlaps
+								? `可接入；与 ${overlaps} 互斥。`
+								: '等待后续器官接入。'}
+				</p>
+			)}
+			{slot.module && schedulePaused ? (
+				<p className="note note-warn">作息处于睡眠 / 休息段：普通作息提醒暂停传递，仅睡下、休息开始、休息结束和醒来边界事件仍会送达。</p>
+			) : null}
+			<div className="hub-slot-actions">
+				{slot.module ? (
+					<Btn
+						variant={scheduleOff ? 'primary' : 'danger'}
+						disabled={busy}
+						onClick={() => onToggle(slot, scheduleOff)}
+					>
+						{busy ? '保存中…' : scheduleOff ? '恢复作息传递' : '停止作息传递'}
+					</Btn>
+				) : (
+					<Btn disabled>未接入器官</Btn>
+				)}
+				{slot.module && scheduleOff ? (
+					<span className="note note-warn">仅停止继续传递作息信息；插件仍登记在线，醒来页主动采集和器官自有账本不受影响。</span>
+				) : null}
+			</div>
+		</div>
+	)
+}
+
+/** 设置页：中枢 / 已接入器官。管理员可看节律与主桌状态，并按槽位暂停事件分发。 */
+function HubPanel(props: { service: ViewProps['service']; toast: ViewProps['toast']; timeZone?: string }) {
+	const { service, toast, timeZone } = props
+	const [view, setView] = useState<HubAdminView | null>(null)
+	const [error, setError] = useState<unknown>(null)
+	const [loading, setLoading] = useState(true)
+	const [pendingSlot, setPendingSlot] = useState<string | null>(null)
+	const [refreshing, setRefreshing] = useState(false)
+	const requestSeq = useRef(0)
+	const aliveRef = useRef(true)
+
+	useEffect(() => {
+		aliveRef.current = true
+		return () => {
+			aliveRef.current = false
+			requestSeq.current += 1
+		}
+	}, [])
+
+	const load = useCallback(async () => {
+		const seq = ++requestSeq.current
+		setLoading(true)
+		setError(null)
+		try {
+			const next = await service.hubAdmin()
+			if (aliveRef.current && seq === requestSeq.current) setView(next)
+		} catch (e) {
+			if (aliveRef.current && seq === requestSeq.current) setError(e)
+		} finally {
+			if (aliveRef.current && seq === requestSeq.current) setLoading(false)
+		}
+	}, [service])
+
+	useEffect(() => {
+		void load()
+	}, [load])
+
+	const toggleSlot = async (slot: HubSlotView, eventEnabled: boolean) => {
+		if (!eventEnabled) {
+			const organName = slot.module?.name || slot.module?.id || slot.title
+			const ok = window.confirm(
+				`停止向「${organName}」继续传递作息信息？\n\n它仍保持插件安装、中枢登记和醒来页主动采集；只是不再收到后续作息 / 节律推送。器官自己的运行账仍由器官插件记录。`,
+			)
+			if (!ok) return
+		}
+		const seq = ++requestSeq.current
+		setPendingSlot(slot.slot)
+		try {
+			const next = await service.updateHubSlot({ slot: slot.slot, eventEnabled })
+			if (aliveRef.current && seq === requestSeq.current) {
+				setView(next)
+				toast(eventEnabled ? `已恢复向「${slot.title}」传递作息信息` : `已停止向「${slot.title}」传递作息信息`, 'ok')
+			}
+		} catch (e) {
+			toast('槽位设置失败：' + String((e as Error).message), 'err')
+			await load()
+		} finally {
+			if (aliveRef.current && seq === requestSeq.current) setPendingSlot(null)
+		}
+	}
+
+	const refreshRhythm = async () => {
+		const seq = ++requestSeq.current
+		setRefreshing(true)
+		try {
+			const next = await service.refreshHub()
+			if (aliveRef.current && seq === requestSeq.current) {
+				setView(next)
+				toast('已推进一次中枢节律对账', 'ok')
+			}
+		} catch (e) {
+			toast('节律刷新失败：' + String((e as Error).message), 'err')
+			await load()
+		} finally {
+			if (aliveRef.current && seq === requestSeq.current) setRefreshing(false)
+		}
+	}
+
+	const slotTitles = new Map((view?.slots ?? []).map((slot) => [slot.slot, slot.title]))
+	const state = view?.state
+	const mainDesk = state?.mainDesk
+	const connectedCount = view?.slots?.filter((slot) => slot.module).length ?? 0
+	const pausedCount = view?.slots?.filter((slot) => slot.module && (slot.scheduleEnabled === false || slot.eventEnabled === false)).length ?? 0
+	const schedulePausedCount =
+		view?.slots?.filter((slot) => slot.module && slot.scheduleEnabled !== false && slot.eventEnabled !== false && slot.schedulePaused === true).length ?? 0
+
+	return (
+		<Panel
+			title="中枢 / 已接入器官"
+			sub="作息传递、器官真实上下线与 rofm 日终信号；开关不会断开插件"
+			actions={
+				<Btn variant="primary" disabled={loading || refreshing || pendingSlot !== null || view?.available !== true} onClick={() => void refreshRhythm()}>
+					{refreshing ? '对账中…' : '立即节律对账'}
+				</Btn>
+			}
+		>
+			{loading && !view ? <Spinner label="读取中枢状态…" /> : null}
+			{error ? (
+				<div className="stack">
+					<ErrorBox error={error} />
+					<div>
+						<Btn onClick={() => void load()}>重试</Btn>
+					</div>
+				</div>
+			) : null}
+			{!error && view && view.available === false ? (
+				<div className="stack">
+					<Chip tone="mute">中枢未挂载</Chip>
+					<p className="note">{view.reason ?? '当前基座没有暴露 shengWuZhong 管理接口。'}</p>
+					<div>
+						<Btn onClick={() => void load()}>重新检测</Btn>
+					</div>
+				</div>
+			) : null}
+			{!error && view?.available === true ? (
+				<div className="stack hub-admin">
+					<div className="kv-grid">
+						<KV
+							k="中枢版本"
+							v={
+								<div className="chips">
+									<span className="mono">{view.version ?? '未知'}</span>
+									<Chip tone="accent">{view.title ?? '如我所书 · 中枢'}</Chip>
+									<Chip tone="mute">协议 {view.protocol ?? '?'}</Chip>
+								</div>
+							}
+						/>
+						<KV
+							k="当前节律"
+							v={
+								<div className="chips">
+									<Chip tone={state?.resting ? 'warn' : 'ok'}>{state?.resting ? '休息段' : state?.phase ?? '活动中'}</Chip>
+									<span className="mono">
+										{[state?.day, state?.time].filter(Boolean).join(' ')}
+										{state?.timeZone ? `（${state.timeZone}）` : ''}
+									</span>
+									{state?.window ? <Chip tone="mute">{state.window}</Chip> : null}
+									{state?.relayActive ? <Chip tone="accent">醒睡接力运行中</Chip> : null}
+									{state?.resting && view.management?.scheduleGate ? (
+										<Chip tone="warn">器官普通作息提醒已按睡眠状态暂停</Chip>
+									) : null}
+								</div>
+							}
+						/>
+						<KV
+							k="当前主桌"
+							v={
+								mainDesk ? (
+									<div className="chips">
+										<Chip tone={mainDesk.locked ? 'ok' : 'mute'}>{mainDesk.locked ? '明确锁定' : '未锁定'}</Chip>
+										<span>{mainDesk.title || mainDesk.sessionId || '未命名桌'}</span>
+										{mainDesk.sessionId ? <span className="mono">{mainDesk.sessionId}</span> : null}
+									</div>
+								) : (
+									'—'
+								)
+							}
+						/>
+						<KV
+							k="下一棒"
+							v={
+								state?.next ? (
+									<span className="mono">
+										{[state.next.kind, state.next.date, state.next.time, state.next.source].filter(Boolean).join(' · ')}
+									</span>
+								) : (
+									'暂无排程'
+								)
+							}
+						/>
+						<KV
+							k="器官概览"
+							v={
+								<div className="chips">
+									<Chip tone="ok">已接入 {connectedCount}</Chip>
+									<Chip tone={pausedCount > 0 ? 'warn' : 'mute'}>作息断传 {pausedCount}</Chip>
+									<Chip tone={schedulePausedCount > 0 ? 'warn' : 'mute'}>作息暂停 {schedulePausedCount}</Chip>
+									<Chip tone="mute">槽位总数 {view.slots?.length ?? 0}</Chip>
+								</div>
+							}
+						/>
+					</div>
+
+					<p className="note note-warn">{view.management?.note}</p>
+
+					<div className="hub-section">
+						<div className="hub-section-head">
+							<h4>器官槽位</h4>
+							<span className="note">合体槽与单槽互斥；空槽位只表示尚未登记。</span>
+						</div>
+						<div className="hub-slot-grid">
+							{(view.slots ?? []).map((slot) => (
+								<HubSlotCard
+									key={slot.slot}
+									slot={slot}
+									slotTitles={slotTitles}
+									busy={pendingSlot === slot.slot || refreshing}
+									onToggle={(target, enabled) => void toggleSlot(target, enabled)}
+								/>
+							))}
+						</div>
+					</div>
+
+					<div className="hub-section">
+						<div className="hub-section-head">
+							<h4>接入 / 断开记录</h4>
+							<span className="note">只持久记录器官真实接入与断开；作息提醒、说话内容和器官自身运行账由器官插件记录。</span>
+						</div>
+						{view.connections && view.connections.length > 0 ? (
+							<ul className="hub-event-list" aria-label="器官接入断开记录">
+								{view.connections.map((event, index) => (
+									<li key={`${event.at}-${event.kind}-${event.moduleId ?? ''}-${index}`} className="hub-event-item">
+										<time className="mono">{fmtTime(event.at, timeZone)}</time>
+										<div>
+											<strong>{HUB_CONNECTION_LABEL[event.kind] ?? event.kind}</strong>
+											{hubConnectionDetail(event, slotTitles) ? (
+												<span className="note">{hubConnectionDetail(event, slotTitles)}</span>
+											) : null}
+										</div>
+									</li>
+								))}
+							</ul>
+						) : (
+							<div className="empty">
+								<div className="empty-title">还没有器官接入记录</div>
+								<div className="empty-hint">器官插件真正完成登记或释放后，会在这里留下持久记录。</div>
+							</div>
+						)}
+					</div>
+				</div>
+			) : null}
+		</Panel>
+	)
+}
+
 export function SettingsView(props: ViewProps) {
 	const { service, toast } = props
 	const [config, setConfig] = useState<ConfigView | null>(null)
@@ -1470,6 +1839,8 @@ export function SettingsView(props: ViewProps) {
 			<BrandingPanel toast={toast} />
 
 			<TermsPanel service={service} toast={toast} />
+
+			<HubPanel service={service} toast={toast} timeZone={props.timeZone} />
 
 			<FrontDeskPanel service={service} toast={toast} sealed={config.sealed} timeZone={props.timeZone} />
 

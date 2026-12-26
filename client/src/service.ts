@@ -117,6 +117,9 @@ export function createHttpService(boot: BootInfo): UiService {
 		restState: () => call('restState') as never,
 		leaveRestLetter: (params) => call('leaveRestLetter', params) as never,
 		deleteRestLetter: (params) => call('deleteRestLetter', params) as never,
+		hubAdmin: () => call('hubAdmin') as never,
+		updateHubSlot: (params) => call('updateHubSlot', params) as never,
+		refreshHub: () => call('refreshHub') as never,
 		updateDailyAt: (params) => call('updateDailyAt', params) as never,
 		updateWeeklyReview: (params) => call('updateWeeklyReview', params) as never,
 		changeRoot: (params) => call('changeRoot', params) as never,
@@ -155,4 +158,5 @@ export const GET_SAFE_METHODS = new Set([
 	'schedule',
 	'returningPreview',
 	'restState',
+	'hubAdmin',
 ])

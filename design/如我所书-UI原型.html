@@ -4580,6 +4580,139 @@ option {
 	}
 }
 
+/* ===== 设置页：中枢 / 已接入器官 ===== */
+.hub-admin {
+	gap: 14px;
+}
+
+.hub-section {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	min-width: 0;
+}
+
+.hub-section-head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 12px;
+	flex-wrap: wrap;
+}
+
+.hub-section-head h4 {
+	margin: 0;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.hub-slot-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+	gap: 10px;
+}
+
+.hub-slot {
+	min-width: 0;
+}
+
+.hub-slot-paused {
+	border-color: color-mix(in srgb, var(--warn) 42%, var(--line-2));
+	background: color-mix(in srgb, var(--warn-weak) 58%, var(--bg-2));
+}
+
+.hub-slot-blank {
+	border-style: dashed;
+	background: color-mix(in srgb, var(--bg-1) 72%, transparent);
+}
+
+.hub-slot-blank .note {
+	margin: 2px 0 0;
+}
+
+.hub-module {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+
+.hub-module-name {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.hub-module-name .mono {
+	color: var(--ink-3);
+	font-size: 12px;
+}
+
+.hub-slot-actions {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+	margin-top: 2px;
+}
+
+.hub-event-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	max-height: 320px;
+	overflow: auto;
+	border: 1px solid var(--line-1);
+	border-radius: var(--r-md);
+	background: var(--bg-1);
+}
+
+.hub-event-item {
+	display: grid;
+	grid-template-columns: 150px minmax(0, 1fr);
+	gap: 10px;
+	padding: 9px 12px;
+	border-bottom: 1px solid var(--line-1);
+}
+
+.hub-event-item:last-child {
+	border-bottom: 0;
+}
+
+.hub-event-item time {
+	color: var(--ink-3);
+	font-size: 12px;
+	padding-top: 1px;
+}
+
+.hub-event-item > div {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.hub-event-item strong {
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.hub-event-item .note {
+	overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+	.hub-event-item {
+		grid-template-columns: 1fr;
+		gap: 3px;
+	}
+
+	.hub-event-list {
+		max-height: 260px;
+	}
+}
+
 </style>
 </head>
 <body>
@@ -4613,9 +4746,9 @@ option {
     mod
   ));
 
-  // multi-desk-1.2.3-work/dsh-ru-wo-su-shu/node_modules/react/cjs/react.production.js
+  // ../../../38462024030546946/work/ruwosuoshu/dsh-ru-wo-su-shu/node_modules/react/cjs/react.production.js
   var require_react_production = __commonJS({
-    "multi-desk-1.2.3-work/dsh-ru-wo-su-shu/node_modules/react/cjs/react.production.js"(exports) {
+    "../../../38462024030546946/work/ruwosuoshu/dsh-ru-wo-su-shu/node_modules/react/cjs/react.production.js"(exports) {
       "use strict";
       var REACT_ELEMENT_TYPE = Symbol.for("react.transitional.element");
       var REACT_PORTAL_TYPE = Symbol.for("react.portal");
@@ -5065,9 +5198,9 @@ option {
     }
   });
 
-  // multi-desk-1.2.3-work/dsh-ru-wo-su-shu/node_modules/react/index.js
+  // ../../../38462024030546946/work/ruwosuoshu/dsh-ru-wo-su-shu/node_modules/react/index.js
   var require_react = __commonJS({
-    "multi-desk-1.2.3-work/dsh-ru-wo-su-shu/node_modules/react/index.js"(exports, module) {
+    "../../../38462024030546946/work/ruwosuoshu/dsh-ru-wo-su-shu/node_modules/react/index.js"(exports, module) {
       "use strict";
       if (true) {
         module.exports = require_react_production();
@@ -5077,9 +5210,9 @@ option {
     }
   });
 
-  // multi-desk-1.2.3-work/dsh-ru-wo-su-shu/node_modules/scheduler/cjs/scheduler.production.js
+  // ../../../38462024030546946/work/ruwosuoshu/dsh-ru-wo-su-shu/node_modules/scheduler/cjs/scheduler.production.js
   var require_scheduler_production = __commonJS({
-    "multi-desk-1.2.3-work/dsh-ru-wo-su-shu/node_modules/scheduler/cjs/scheduler.production.js"(exports) {
+    "../../../38462024030546946/work/ruwosuoshu/dsh-ru-wo-su-shu/node_modules/scheduler/cjs/scheduler.production.js"(exports) {
       "use strict";
       function push(heap, node) {
         var index = heap.length;
@@ -5350,9 +5483,9 @@ option {
     }
   });
 
-  // multi-desk-1.2.3-work/dsh-ru-wo-su-shu/node_modules/scheduler/index.js
+  // ../../../38462024030546946/work/ruwosuoshu/dsh-ru-wo-su-shu/node_modules/scheduler/index.js
   var require_scheduler = __commonJS({
-    "multi-desk-1.2.3-work/dsh-ru-wo-su-shu/node_modules/scheduler/index.js"(exports, module) {
+    "../../../38462024030546946/work/ruwosuoshu/dsh-ru-wo-su-shu/node_modules/scheduler/index.js"(exports, module) {
       "use strict";
       if (true) {
         module.exports = require_scheduler_production();
@@ -5362,9 +5495,9 @@ option {
     }
   });
 
-  // multi-desk-1.2.3-work/dsh-ru-wo-su-shu/node_modules/react-dom/cjs/react-dom.production.js
+  // ../../../38462024030546946/work/ruwosuoshu/dsh-ru-wo-su-shu/node_modules/react-dom/cjs/react-dom.production.js
   var require_react_dom_production = __commonJS({
-    "multi-desk-1.2.3-work/dsh-ru-wo-su-shu/node_modules/react-dom/cjs/react-dom.production.js"(exports) {
+    "../../../38462024030546946/work/ruwosuoshu/dsh-ru-wo-su-shu/node_modules/react-dom/cjs/react-dom.production.js"(exports) {
       "use strict";
       var React = require_react();
       function formatProdErrorMessage(code) {
@@ -5519,9 +5652,9 @@ option {
     }
   });
 
-  // multi-desk-1.2.3-work/dsh-ru-wo-su-shu/node_modules/react-dom/index.js
+  // ../../../38462024030546946/work/ruwosuoshu/dsh-ru-wo-su-shu/node_modules/react-dom/index.js
   var require_react_dom = __commonJS({
-    "multi-desk-1.2.3-work/dsh-ru-wo-su-shu/node_modules/react-dom/index.js"(exports, module) {
+    "../../../38462024030546946/work/ruwosuoshu/dsh-ru-wo-su-shu/node_modules/react-dom/index.js"(exports, module) {
       "use strict";
       function checkDCE() {
         if (typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ === "undefined" || typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE !== "function") {
@@ -5545,9 +5678,9 @@ option {
     }
   });
 
-  // multi-desk-1.2.3-work/dsh-ru-wo-su-shu/node_modules/react-dom/cjs/react-dom-client.production.js
+  // ../../../38462024030546946/work/ruwosuoshu/dsh-ru-wo-su-shu/node_modules/react-dom/cjs/react-dom-client.production.js
   var require_react_dom_client_production = __commonJS({
-    "multi-desk-1.2.3-work/dsh-ru-wo-su-shu/node_modules/react-dom/cjs/react-dom-client.production.js"(exports) {
+    "../../../38462024030546946/work/ruwosuoshu/dsh-ru-wo-su-shu/node_modules/react-dom/cjs/react-dom-client.production.js"(exports) {
       "use strict";
       var Scheduler = require_scheduler();
       var React = require_react();
@@ -19091,9 +19224,9 @@ option {
     }
   });
 
-  // multi-desk-1.2.3-work/dsh-ru-wo-su-shu/node_modules/react-dom/client.js
+  // ../../../38462024030546946/work/ruwosuoshu/dsh-ru-wo-su-shu/node_modules/react-dom/client.js
   var require_client = __commonJS({
-    "multi-desk-1.2.3-work/dsh-ru-wo-su-shu/node_modules/react-dom/client.js"(exports, module) {
+    "../../../38462024030546946/work/ruwosuoshu/dsh-ru-wo-su-shu/node_modules/react-dom/client.js"(exports, module) {
       "use strict";
       function checkDCE() {
         if (typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ === "undefined" || typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE !== "function") {
@@ -19117,9 +19250,9 @@ option {
     }
   });
 
-  // multi-desk-1.2.3-work/dsh-ru-wo-su-shu/node_modules/react/cjs/react-jsx-runtime.production.js
+  // ../../../38462024030546946/work/ruwosuoshu/dsh-ru-wo-su-shu/node_modules/react/cjs/react-jsx-runtime.production.js
   var require_react_jsx_runtime_production = __commonJS({
-    "multi-desk-1.2.3-work/dsh-ru-wo-su-shu/node_modules/react/cjs/react-jsx-runtime.production.js"(exports) {
+    "../../../38462024030546946/work/ruwosuoshu/dsh-ru-wo-su-shu/node_modules/react/cjs/react-jsx-runtime.production.js"(exports) {
       "use strict";
       var REACT_ELEMENT_TYPE = Symbol.for("react.transitional.element");
       var REACT_FRAGMENT_TYPE = Symbol.for("react.fragment");
@@ -19147,9 +19280,9 @@ option {
     }
   });
 
-  // multi-desk-1.2.3-work/dsh-ru-wo-su-shu/node_modules/react/jsx-runtime.js
+  // ../../../38462024030546946/work/ruwosuoshu/dsh-ru-wo-su-shu/node_modules/react/jsx-runtime.js
   var require_jsx_runtime = __commonJS({
-    "multi-desk-1.2.3-work/dsh-ru-wo-su-shu/node_modules/react/jsx-runtime.js"(exports, module) {
+    "../../../38462024030546946/work/ruwosuoshu/dsh-ru-wo-su-shu/node_modules/react/jsx-runtime.js"(exports, module) {
       "use strict";
       if (true) {
         module.exports = require_react_jsx_runtime_production();
@@ -19159,14 +19292,14 @@ option {
     }
   });
 
-  // multi-desk-1.3.0-work/dsh-ru-wo-su-shu/client/src/preview.tsx
+  // client/src/preview.tsx
   var import_react22 = __toESM(require_react(), 1);
   var import_client = __toESM(require_client(), 1);
 
-  // multi-desk-1.3.0-work/dsh-ru-wo-su-shu/client/src/App.tsx
+  // client/src/App.tsx
   var import_react20 = __toESM(require_react(), 1);
 
-  // multi-desk-1.3.0-work/dsh-ru-wo-su-shu/client/src/terms.tsx
+  // client/src/terms.tsx
   var import_react = __toESM(require_react(), 1);
   var import_jsx_runtime = __toESM(require_jsx_runtime(), 1);
   var DEFAULT_TERMS = { agent: "\u667A\u80FD\u4F53", admin: "\u7BA1\u7406\u5458" };
@@ -19225,7 +19358,7 @@ option {
     return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TermsContext.Provider, { value, children: props.children });
   }
 
-  // multi-desk-1.3.0-work/dsh-ru-wo-su-shu/client/src/fmt-time.js
+  // client/src/fmt-time.js
   function fmtTime(value, timeZone) {
     if (!value) return "\u2014";
     if (!/^\d{4}-\d{2}-\d{2}T/.test(value)) return value;
@@ -19254,7 +19387,7 @@ option {
     return iso ? `${iso[1]} ${iso[2]}` : value;
   }
 
-  // multi-desk-1.3.0-work/dsh-ru-wo-su-shu/client/src/ui/primitives.tsx
+  // client/src/ui/primitives.tsx
   var import_jsx_runtime2 = __toESM(require_jsx_runtime(), 1);
   function fmtBytes(bytes) {
     const n = Number(bytes);
@@ -19499,10 +19632,10 @@ option {
     ] });
   }
 
-  // multi-desk-1.3.0-work/dsh-ru-wo-su-shu/client/src/ui/archive.tsx
+  // client/src/ui/archive.tsx
   var import_react3 = __toESM(require_react(), 1);
 
-  // multi-desk-1.3.0-work/dsh-ru-wo-su-shu/client/src/window-time.ts
+  // client/src/window-time.ts
   var import_react2 = __toESM(require_react(), 1);
   function clockOf(value, timeZone) {
     if (!value) return "\u2014";
@@ -19528,7 +19661,7 @@ option {
     return now;
   }
 
-  // multi-desk-1.3.0-work/dsh-ru-wo-su-shu/client/src/ui/archive.tsx
+  // client/src/ui/archive.tsx
   var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);
   var LAYERS = [
     { id: "constitution", name: "0 \u7EA7\u5BAA\u6CD5" },
@@ -20039,7 +20172,7 @@ option {
     ] });
   }
 
-  // multi-desk-1.3.0-work/dsh-ru-wo-su-shu/client/src/ui/attic.tsx
+  // client/src/ui/attic.tsx
   var import_react4 = __toESM(require_react(), 1);
   var import_jsx_runtime4 = __toESM(require_jsx_runtime(), 1);
   var msg = (e) => String(e?.message ?? e);
@@ -20496,7 +20629,7 @@ option {
     ] });
   }
 
-  // multi-desk-1.3.0-work/dsh-ru-wo-su-shu/client/src/ui/constitution.tsx
+  // client/src/ui/constitution.tsx
   var import_react5 = __toESM(require_react(), 1);
   var import_jsx_runtime5 = __toESM(require_jsx_runtime(), 1);
   var msg2 = (e) => String(e?.message ?? e);
@@ -20767,7 +20900,7 @@ ${line}`;
     ] });
   }
 
-  // multi-desk-1.3.0-work/dsh-ru-wo-su-shu/client/src/ui/keyring.tsx
+  // client/src/ui/keyring.tsx
   var import_react6 = __toESM(require_react(), 1);
   var import_jsx_runtime6 = __toESM(require_jsx_runtime(), 1);
   var TIERS = [
@@ -20915,7 +21048,7 @@ ${line}`;
     ] });
   }
 
-  // multi-desk-1.3.0-work/dsh-ru-wo-su-shu/client/src/ui/notices.tsx
+  // client/src/ui/notices.tsx
   var import_react7 = __toESM(require_react(), 1);
   var import_jsx_runtime7 = __toESM(require_jsx_runtime(), 1);
   var GROUPS = [
@@ -21001,7 +21134,7 @@ ${line}`;
     ] });
   }
 
-  // multi-desk-1.3.0-work/dsh-ru-wo-su-shu/client/src/ui/overview.tsx
+  // client/src/ui/overview.tsx
   var import_react8 = __toESM(require_react(), 1);
   var import_jsx_runtime8 = __toESM(require_jsx_runtime(), 1);
   function OverviewView(props) {
@@ -21204,10 +21337,10 @@ ${line}`;
     ] });
   }
 
-  // multi-desk-1.3.0-work/dsh-ru-wo-su-shu/client/src/ui/persona.tsx
+  // client/src/ui/persona.tsx
   var import_react10 = __toESM(require_react(), 1);
 
-  // multi-desk-1.3.0-work/dsh-ru-wo-su-shu/client/src/ui/schedule-calendar.tsx
+  // client/src/ui/schedule-calendar.tsx
   var import_react9 = __toESM(require_react(), 1);
   var import_jsx_runtime9 = __toESM(require_jsx_runtime(), 1);
   var WEEK_HEAD = ["\u4E00", "\u4E8C", "\u4E09", "\u56DB", "\u4E94", "\u516D", "\u65E5"];
@@ -21414,7 +21547,7 @@ ${line}`;
     );
   }
 
-  // multi-desk-1.3.0-work/dsh-ru-wo-su-shu/client/src/ui/persona.tsx
+  // client/src/ui/persona.tsx
   var import_jsx_runtime10 = __toESM(require_jsx_runtime(), 1);
   var HINTS = {
     identity: "\u8EAB\u4EFD\u4E0E\u4F4D\u7F6E",
@@ -21915,7 +22048,7 @@ ${line}`;
     ] });
   }
 
-  // multi-desk-1.3.0-work/dsh-ru-wo-su-shu/client/src/ui/recall.tsx
+  // client/src/ui/recall.tsx
   var import_react11 = __toESM(require_react(), 1);
   var import_jsx_runtime11 = __toESM(require_jsx_runtime(), 1);
   var DEPTHS = [
@@ -22008,10 +22141,10 @@ ${line}`;
     ] });
   }
 
-  // multi-desk-1.3.0-work/dsh-ru-wo-su-shu/client/src/ui/returning.tsx
+  // client/src/ui/returning.tsx
   var import_react12 = __toESM(require_react(), 1);
 
-  // multi-desk-1.3.0-work/dsh-ru-wo-su-shu/client/src/rest-preview.ts
+  // client/src/rest-preview.ts
   var REST_PREVIEW_KEY = "ru-wo-su-shu:rest-preview";
   var REST_PREVIEW_EVENT = "ru-wo-su-shu:rest-preview";
   function readRestPreview() {
@@ -22033,7 +22166,7 @@ ${line}`;
     }
   }
 
-  // multi-desk-1.3.0-work/dsh-ru-wo-su-shu/client/src/ui/returning.tsx
+  // client/src/ui/returning.tsx
   var import_jsx_runtime12 = __toESM(require_jsx_runtime(), 1);
   function ReturningView(props) {
     const { service: service2, timeZone, toast } = props;
@@ -22235,7 +22368,7 @@ ${line}`;
     ] });
   }
 
-  // multi-desk-1.3.0-work/dsh-ru-wo-su-shu/client/src/ui/moving.tsx
+  // client/src/ui/moving.tsx
   var import_react13 = __toESM(require_react(), 1);
   var import_jsx_runtime13 = __toESM(require_jsx_runtime(), 1);
   var msg4 = (e) => String(e?.message ?? e);
@@ -23144,7 +23277,7 @@ ${line}`;
     ] });
   }
 
-  // multi-desk-1.3.0-work/dsh-ru-wo-su-shu/client/src/ui/rofm.tsx
+  // client/src/ui/rofm.tsx
   var import_react14 = __toESM(require_react(), 1);
   var import_jsx_runtime14 = __toESM(require_jsx_runtime(), 1);
   function CompactionPanel(props) {
@@ -23651,10 +23784,10 @@ ${line}`;
     ] });
   }
 
-  // multi-desk-1.3.0-work/dsh-ru-wo-su-shu/client/src/ui/settings.tsx
+  // client/src/ui/settings.tsx
   var import_react17 = __toESM(require_react(), 1);
 
-  // multi-desk-1.3.0-work/dsh-ru-wo-su-shu/client/src/theme.tsx
+  // client/src/theme.tsx
   var import_react15 = __toESM(require_react(), 1);
   var import_jsx_runtime15 = __toESM(require_jsx_runtime(), 1);
   var THEME_STORAGE_KEY = "ru-wo-su-shu:theme";
@@ -23723,7 +23856,7 @@ ${line}`;
     return (0, import_react15.useContext)(ThemeContext);
   }
 
-  // multi-desk-1.3.0-work/dsh-ru-wo-su-shu/client/src/branding.tsx
+  // client/src/branding.tsx
   var import_react16 = __toESM(require_react(), 1);
   var import_jsx_runtime16 = __toESM(require_jsx_runtime(), 1);
   var BRANDING_STORAGE_KEY = "ru-wo-su-shu:branding";
@@ -23827,7 +23960,7 @@ ${line}`;
     return (0, import_react16.useContext)(BrandingContext);
   }
 
-  // multi-desk-1.3.0-work/dsh-ru-wo-su-shu/client/src/ui/settings.tsx
+  // client/src/ui/settings.tsx
   var import_jsx_runtime17 = __toESM(require_jsx_runtime(), 1);
   var WEEKDAYS2 = ["\u5468\u65E5", "\u5468\u4E00", "\u5468\u4E8C", "\u5468\u4E09", "\u5468\u56DB", "\u5468\u4E94", "\u5468\u516D"];
   var MOUNTS = [
@@ -25010,6 +25143,298 @@ ${next}
       }
     );
   }
+  var HUB_CONNECTION_LABEL = {
+    connected: "\u63A5\u5165",
+    disconnected: "\u65AD\u5F00"
+  };
+  var HUB_CONNECTION_REASON_LABEL = {
+    registered: "\u65B0\u63A5\u5165",
+    "re-registered": "\u540C\u7248\u672C\u8EAB\u4EFD\u91CD\u767B\u8BB0",
+    replaced: "\u88AB\u65B0\u7248\u672C\u66FF\u6362",
+    disposed: "\u63D2\u4EF6\u91CA\u653E",
+    "hub-disposed": "\u4E2D\u67A2\u5173\u95ED"
+  };
+  var HUB_CAPABILITY_LABEL = {
+    listen: "\u542C\u4E8B\u4EF6",
+    speak: "\u53EF\u8BF4\u8BDD",
+    "rest-state-reader": "\u8BFB\u4F11\u606F\u72B6\u6001",
+    "rhythm-event-listener": "\u8282\u5F8B\u76D1\u542C",
+    "daily-close-handler": "\u65E5\u7EC8\u6536\u5C3E"
+  };
+  function hubConnectionDetail(event, slotTitles) {
+    const parts = [];
+    if (event.slot) parts.push(slotTitles.get(event.slot) ?? event.slot);
+    if (event.name || event.moduleId) parts.push(event.name || event.moduleId || "");
+    if (event.moduleVersion) parts.push(`v${event.moduleVersion}`);
+    if (event.reason) parts.push(HUB_CONNECTION_REASON_LABEL[event.reason] ?? event.reason);
+    return parts.filter(Boolean).join(" \xB7 ");
+  }
+  function HubSlotCard(props) {
+    const { slot, slotTitles, busy, onToggle } = props;
+    const overlaps = slot.overlaps.map((id) => slotTitles.get(id) ?? id).join("\u3001");
+    const moduleName = slot.module?.name || slot.module?.id || "";
+    const scheduleOff = slot.scheduleEnabled === false || slot.eventEnabled === false;
+    const schedulePaused = slot.schedulePaused === true && !scheduleOff;
+    const compactBlank = slot.generic === true && !slot.module && !slot.blockedBy;
+    const statusChip = !slot.module ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Chip, { tone: "mute", children: "\u7A7A\u69FD\u4F4D" }) : scheduleOff ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Chip, { tone: "warn", children: "\u5DF2\u63A5\u5165 \xB7 \u4F5C\u606F\u65AD\u4F20" }) : schedulePaused ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Chip, { tone: "warn", children: "\u5DF2\u63A5\u5165 \xB7 \u7761\u7720\u6682\u505C" }) : /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Chip, { tone: "ok", children: "\u5DF2\u63A5\u5165 \xB7 \u4F5C\u606F\u901A\u9053\u4E2D" });
+    return /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(
+      "div",
+      {
+        className: [
+          "stack-item hub-slot",
+          scheduleOff || schedulePaused ? "hub-slot-paused" : "",
+          compactBlank ? "hub-slot-blank" : ""
+        ].filter(Boolean).join(" "),
+        children: [
+          /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "stack-item-head", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: "stack-item-title", children: slot.title }),
+            statusChip,
+            slot.reserved ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Chip, { tone: "mute", children: "\u9884\u7559" }) : null,
+            slot.blockedBy ? /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(Chip, { tone: "warn", children: [
+              "\u4E0E ",
+              slotTitles.get(slot.blockedBy) ?? slot.blockedBy,
+              " \u4E92\u65A5"
+            ] }) : null
+          ] }),
+          !compactBlank ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("p", { className: "note", children: slot.summary }) : null,
+          slot.module ? /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "hub-module", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "hub-module-name", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("strong", { children: moduleName }),
+              /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: "mono", children: slot.module.version })
+            ] }),
+            slot.module.capabilities.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: "chips", children: slot.module.capabilities.map((capability) => /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Chip, { tone: "accent", children: HUB_CAPABILITY_LABEL[capability] ?? capability }, capability)) }) : null,
+            /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("p", { className: "note", children: [
+              slot.module.hasOnEvent ? "\u53EF\u63A5\u6536\u4F5C\u606F\u901A\u9053\u4E0E rofm \u65E5\u7EC8\u4FE1\u53F7" : "\u672A\u6CE8\u518C\u4E8B\u4EF6\u56DE\u8C03",
+              slot.module.hasWakeContent ? " \xB7 \u53EF\u63D0\u4F9B\u9192\u6765\u9875\u6BB5\u843D" : "",
+              slot.module.registeredAt ? ` \xB7 \u63A5\u5165\u4E8E ${fmtTime(slot.module.registeredAt)}` : ""
+            ] })
+          ] }) : /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("p", { className: "note", children: slot.blockedBy ? `\u5F53\u524D\u88AB\u300C${slotTitles.get(slot.blockedBy) ?? slot.blockedBy}\u300D\u5360\u7528\uFF1B${overlaps ? `\u4E0E ${overlaps} \u4E92\u65A5\u3002` : ""}` : compactBlank ? "\u7B49\u5F85\u5668\u5B98\u63A5\u5165\uFF1B\u63A5\u5165\u540E\u5728\u6B64\u663E\u793A\u540D\u79F0\u3001\u7248\u672C\u548C\u80FD\u529B\u3002" : overlaps ? `\u53EF\u63A5\u5165\uFF1B\u4E0E ${overlaps} \u4E92\u65A5\u3002` : "\u7B49\u5F85\u540E\u7EED\u5668\u5B98\u63A5\u5165\u3002" }),
+          slot.module && schedulePaused ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("p", { className: "note note-warn", children: "\u4F5C\u606F\u5904\u4E8E\u7761\u7720 / \u4F11\u606F\u6BB5\uFF1A\u666E\u901A\u4F5C\u606F\u63D0\u9192\u6682\u505C\u4F20\u9012\uFF0C\u4EC5\u7761\u4E0B\u3001\u4F11\u606F\u5F00\u59CB\u3001\u4F11\u606F\u7ED3\u675F\u548C\u9192\u6765\u8FB9\u754C\u4E8B\u4EF6\u4ECD\u4F1A\u9001\u8FBE\u3002" }) : null,
+          /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "hub-slot-actions", children: [
+            slot.module ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+              Btn,
+              {
+                variant: scheduleOff ? "primary" : "danger",
+                disabled: busy,
+                onClick: () => onToggle(slot, scheduleOff),
+                children: busy ? "\u4FDD\u5B58\u4E2D\u2026" : scheduleOff ? "\u6062\u590D\u4F5C\u606F\u4F20\u9012" : "\u505C\u6B62\u4F5C\u606F\u4F20\u9012"
+              }
+            ) : /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Btn, { disabled: true, children: "\u672A\u63A5\u5165\u5668\u5B98" }),
+            slot.module && scheduleOff ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: "note note-warn", children: "\u4EC5\u505C\u6B62\u7EE7\u7EED\u4F20\u9012\u4F5C\u606F\u4FE1\u606F\uFF1B\u63D2\u4EF6\u4ECD\u767B\u8BB0\u5728\u7EBF\uFF0C\u9192\u6765\u9875\u4E3B\u52A8\u91C7\u96C6\u548C\u5668\u5B98\u81EA\u6709\u8D26\u672C\u4E0D\u53D7\u5F71\u54CD\u3002" }) : null
+          ] })
+        ]
+      }
+    );
+  }
+  function HubPanel(props) {
+    const { service: service2, toast, timeZone } = props;
+    const [view, setView] = (0, import_react17.useState)(null);
+    const [error, setError] = (0, import_react17.useState)(null);
+    const [loading, setLoading] = (0, import_react17.useState)(true);
+    const [pendingSlot, setPendingSlot] = (0, import_react17.useState)(null);
+    const [refreshing, setRefreshing] = (0, import_react17.useState)(false);
+    const requestSeq = (0, import_react17.useRef)(0);
+    const aliveRef = (0, import_react17.useRef)(true);
+    (0, import_react17.useEffect)(() => {
+      aliveRef.current = true;
+      return () => {
+        aliveRef.current = false;
+        requestSeq.current += 1;
+      };
+    }, []);
+    const load = (0, import_react17.useCallback)(async () => {
+      const seq = ++requestSeq.current;
+      setLoading(true);
+      setError(null);
+      try {
+        const next = await service2.hubAdmin();
+        if (aliveRef.current && seq === requestSeq.current) setView(next);
+      } catch (e) {
+        if (aliveRef.current && seq === requestSeq.current) setError(e);
+      } finally {
+        if (aliveRef.current && seq === requestSeq.current) setLoading(false);
+      }
+    }, [service2]);
+    (0, import_react17.useEffect)(() => {
+      void load();
+    }, [load]);
+    const toggleSlot = async (slot, eventEnabled) => {
+      if (!eventEnabled) {
+        const organName = slot.module?.name || slot.module?.id || slot.title;
+        const ok = window.confirm(
+          `\u505C\u6B62\u5411\u300C${organName}\u300D\u7EE7\u7EED\u4F20\u9012\u4F5C\u606F\u4FE1\u606F\uFF1F
+
+\u5B83\u4ECD\u4FDD\u6301\u63D2\u4EF6\u5B89\u88C5\u3001\u4E2D\u67A2\u767B\u8BB0\u548C\u9192\u6765\u9875\u4E3B\u52A8\u91C7\u96C6\uFF1B\u53EA\u662F\u4E0D\u518D\u6536\u5230\u540E\u7EED\u4F5C\u606F / \u8282\u5F8B\u63A8\u9001\u3002\u5668\u5B98\u81EA\u5DF1\u7684\u8FD0\u884C\u8D26\u4ECD\u7531\u5668\u5B98\u63D2\u4EF6\u8BB0\u5F55\u3002`
+        );
+        if (!ok) return;
+      }
+      const seq = ++requestSeq.current;
+      setPendingSlot(slot.slot);
+      try {
+        const next = await service2.updateHubSlot({ slot: slot.slot, eventEnabled });
+        if (aliveRef.current && seq === requestSeq.current) {
+          setView(next);
+          toast(eventEnabled ? `\u5DF2\u6062\u590D\u5411\u300C${slot.title}\u300D\u4F20\u9012\u4F5C\u606F\u4FE1\u606F` : `\u5DF2\u505C\u6B62\u5411\u300C${slot.title}\u300D\u4F20\u9012\u4F5C\u606F\u4FE1\u606F`, "ok");
+        }
+      } catch (e) {
+        toast("\u69FD\u4F4D\u8BBE\u7F6E\u5931\u8D25\uFF1A" + String(e.message), "err");
+        await load();
+      } finally {
+        if (aliveRef.current && seq === requestSeq.current) setPendingSlot(null);
+      }
+    };
+    const refreshRhythm = async () => {
+      const seq = ++requestSeq.current;
+      setRefreshing(true);
+      try {
+        const next = await service2.refreshHub();
+        if (aliveRef.current && seq === requestSeq.current) {
+          setView(next);
+          toast("\u5DF2\u63A8\u8FDB\u4E00\u6B21\u4E2D\u67A2\u8282\u5F8B\u5BF9\u8D26", "ok");
+        }
+      } catch (e) {
+        toast("\u8282\u5F8B\u5237\u65B0\u5931\u8D25\uFF1A" + String(e.message), "err");
+        await load();
+      } finally {
+        if (aliveRef.current && seq === requestSeq.current) setRefreshing(false);
+      }
+    };
+    const slotTitles = new Map((view?.slots ?? []).map((slot) => [slot.slot, slot.title]));
+    const state = view?.state;
+    const mainDesk = state?.mainDesk;
+    const connectedCount = view?.slots?.filter((slot) => slot.module).length ?? 0;
+    const pausedCount = view?.slots?.filter((slot) => slot.module && (slot.scheduleEnabled === false || slot.eventEnabled === false)).length ?? 0;
+    const schedulePausedCount = view?.slots?.filter((slot) => slot.module && slot.scheduleEnabled !== false && slot.eventEnabled !== false && slot.schedulePaused === true).length ?? 0;
+    return /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(
+      Panel,
+      {
+        title: "\u4E2D\u67A2 / \u5DF2\u63A5\u5165\u5668\u5B98",
+        sub: "\u4F5C\u606F\u4F20\u9012\u3001\u5668\u5B98\u771F\u5B9E\u4E0A\u4E0B\u7EBF\u4E0E rofm \u65E5\u7EC8\u4FE1\u53F7\uFF1B\u5F00\u5173\u4E0D\u4F1A\u65AD\u5F00\u63D2\u4EF6",
+        actions: /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Btn, { variant: "primary", disabled: loading || refreshing || pendingSlot !== null || view?.available !== true, onClick: () => void refreshRhythm(), children: refreshing ? "\u5BF9\u8D26\u4E2D\u2026" : "\u7ACB\u5373\u8282\u5F8B\u5BF9\u8D26" }),
+        children: [
+          loading && !view ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Spinner, { label: "\u8BFB\u53D6\u4E2D\u67A2\u72B6\u6001\u2026" }) : null,
+          error ? /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "stack", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(ErrorBox, { error }),
+            /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Btn, { onClick: () => void load(), children: "\u91CD\u8BD5" }) })
+          ] }) : null,
+          !error && view && view.available === false ? /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "stack", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Chip, { tone: "mute", children: "\u4E2D\u67A2\u672A\u6302\u8F7D" }),
+            /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("p", { className: "note", children: view.reason ?? "\u5F53\u524D\u57FA\u5EA7\u6CA1\u6709\u66B4\u9732 shengWuZhong \u7BA1\u7406\u63A5\u53E3\u3002" }),
+            /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Btn, { onClick: () => void load(), children: "\u91CD\u65B0\u68C0\u6D4B" }) })
+          ] }) : null,
+          !error && view?.available === true ? /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "stack hub-admin", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "kv-grid", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+                KV,
+                {
+                  k: "\u4E2D\u67A2\u7248\u672C",
+                  v: /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "chips", children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: "mono", children: view.version ?? "\u672A\u77E5" }),
+                    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Chip, { tone: "accent", children: view.title ?? "\u5982\u6211\u6240\u4E66 \xB7 \u4E2D\u67A2" }),
+                    /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(Chip, { tone: "mute", children: [
+                      "\u534F\u8BAE ",
+                      view.protocol ?? "?"
+                    ] })
+                  ] })
+                }
+              ),
+              /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+                KV,
+                {
+                  k: "\u5F53\u524D\u8282\u5F8B",
+                  v: /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "chips", children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Chip, { tone: state?.resting ? "warn" : "ok", children: state?.resting ? "\u4F11\u606F\u6BB5" : state?.phase ?? "\u6D3B\u52A8\u4E2D" }),
+                    /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("span", { className: "mono", children: [
+                      [state?.day, state?.time].filter(Boolean).join(" "),
+                      state?.timeZone ? `\uFF08${state.timeZone}\uFF09` : ""
+                    ] }),
+                    state?.window ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Chip, { tone: "mute", children: state.window }) : null,
+                    state?.relayActive ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Chip, { tone: "accent", children: "\u9192\u7761\u63A5\u529B\u8FD0\u884C\u4E2D" }) : null,
+                    state?.resting && view.management?.scheduleGate ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Chip, { tone: "warn", children: "\u5668\u5B98\u666E\u901A\u4F5C\u606F\u63D0\u9192\u5DF2\u6309\u7761\u7720\u72B6\u6001\u6682\u505C" }) : null
+                  ] })
+                }
+              ),
+              /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+                KV,
+                {
+                  k: "\u5F53\u524D\u4E3B\u684C",
+                  v: mainDesk ? /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "chips", children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(Chip, { tone: mainDesk.locked ? "ok" : "mute", children: mainDesk.locked ? "\u660E\u786E\u9501\u5B9A" : "\u672A\u9501\u5B9A" }),
+                    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { children: mainDesk.title || mainDesk.sessionId || "\u672A\u547D\u540D\u684C" }),
+                    mainDesk.sessionId ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: "mono", children: mainDesk.sessionId }) : null
+                  ] }) : "\u2014"
+                }
+              ),
+              /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+                KV,
+                {
+                  k: "\u4E0B\u4E00\u68D2",
+                  v: state?.next ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: "mono", children: [state.next.kind, state.next.date, state.next.time, state.next.source].filter(Boolean).join(" \xB7 ") }) : "\u6682\u65E0\u6392\u7A0B"
+                }
+              ),
+              /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+                KV,
+                {
+                  k: "\u5668\u5B98\u6982\u89C8",
+                  v: /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "chips", children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(Chip, { tone: "ok", children: [
+                      "\u5DF2\u63A5\u5165 ",
+                      connectedCount
+                    ] }),
+                    /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(Chip, { tone: pausedCount > 0 ? "warn" : "mute", children: [
+                      "\u4F5C\u606F\u65AD\u4F20 ",
+                      pausedCount
+                    ] }),
+                    /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(Chip, { tone: schedulePausedCount > 0 ? "warn" : "mute", children: [
+                      "\u4F5C\u606F\u6682\u505C ",
+                      schedulePausedCount
+                    ] }),
+                    /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(Chip, { tone: "mute", children: [
+                      "\u69FD\u4F4D\u603B\u6570 ",
+                      view.slots?.length ?? 0
+                    ] })
+                  ] })
+                }
+              )
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("p", { className: "note note-warn", children: view.management?.note }),
+            /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "hub-section", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "hub-section-head", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("h4", { children: "\u5668\u5B98\u69FD\u4F4D" }),
+                /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: "note", children: "\u5408\u4F53\u69FD\u4E0E\u5355\u69FD\u4E92\u65A5\uFF1B\u7A7A\u69FD\u4F4D\u53EA\u8868\u793A\u5C1A\u672A\u767B\u8BB0\u3002" })
+              ] }),
+              /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: "hub-slot-grid", children: (view.slots ?? []).map((slot) => /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
+                HubSlotCard,
+                {
+                  slot,
+                  slotTitles,
+                  busy: pendingSlot === slot.slot || refreshing,
+                  onToggle: (target, enabled) => void toggleSlot(target, enabled)
+                },
+                slot.slot
+              )) })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "hub-section", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "hub-section-head", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("h4", { children: "\u63A5\u5165 / \u65AD\u5F00\u8BB0\u5F55" }),
+                /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: "note", children: "\u53EA\u6301\u4E45\u8BB0\u5F55\u5668\u5B98\u771F\u5B9E\u63A5\u5165\u4E0E\u65AD\u5F00\uFF1B\u4F5C\u606F\u63D0\u9192\u3001\u8BF4\u8BDD\u5185\u5BB9\u548C\u5668\u5B98\u81EA\u8EAB\u8FD0\u884C\u8D26\u7531\u5668\u5B98\u63D2\u4EF6\u8BB0\u5F55\u3002" })
+              ] }),
+              view.connections && view.connections.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("ul", { className: "hub-event-list", "aria-label": "\u5668\u5B98\u63A5\u5165\u65AD\u5F00\u8BB0\u5F55", children: view.connections.map((event, index) => /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("li", { className: "hub-event-item", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("time", { className: "mono", children: fmtTime(event.at, timeZone) }),
+                /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("strong", { children: HUB_CONNECTION_LABEL[event.kind] ?? event.kind }),
+                  hubConnectionDetail(event, slotTitles) ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { className: "note", children: hubConnectionDetail(event, slotTitles) }) : null
+                ] })
+              ] }, `${event.at}-${event.kind}-${event.moduleId ?? ""}-${index}`)) }) : /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("div", { className: "empty", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: "empty-title", children: "\u8FD8\u6CA1\u6709\u5668\u5B98\u63A5\u5165\u8BB0\u5F55" }),
+                /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("div", { className: "empty-hint", children: "\u5668\u5B98\u63D2\u4EF6\u771F\u6B63\u5B8C\u6210\u767B\u8BB0\u6216\u91CA\u653E\u540E\uFF0C\u4F1A\u5728\u8FD9\u91CC\u7559\u4E0B\u6301\u4E45\u8BB0\u5F55\u3002" })
+              ] })
+            ] })
+          ] }) : null
+        ]
+      }
+    );
+  }
   function SettingsView(props) {
     const { service: service2, toast } = props;
     const [config, setConfig] = (0, import_react17.useState)(null);
@@ -25060,6 +25485,7 @@ ${next}
       /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(AppearancePanel, {}),
       /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(BrandingPanel, { toast }),
       /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(TermsPanel, { service: service2, toast }),
+      /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(HubPanel, { service: service2, toast, timeZone: props.timeZone }),
       /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(FrontDeskPanel, { service: service2, toast, sealed: config.sealed, timeZone: props.timeZone }),
       /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(RootPanel, { service: service2, toast, config }),
       /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(CleanupPanel, { service: service2, toast, sealed: config.sealed, timeZone: props.timeZone }),
@@ -25200,7 +25626,7 @@ ${next}
     ] });
   }
 
-  // multi-desk-1.3.0-work/dsh-ru-wo-su-shu/client/src/ui/spaces.tsx
+  // client/src/ui/spaces.tsx
   var import_react18 = __toESM(require_react(), 1);
   var import_jsx_runtime18 = __toESM(require_jsx_runtime(), 1);
   var msg5 = (e) => String(e?.message ?? e);
@@ -25344,7 +25770,7 @@ ${next}
     ] });
   }
 
-  // multi-desk-1.3.0-work/dsh-ru-wo-su-shu/client/src/ui/public-area.tsx
+  // client/src/ui/public-area.tsx
   var import_react19 = __toESM(require_react(), 1);
   var import_jsx_runtime19 = __toESM(require_jsx_runtime(), 1);
   var msg6 = (e) => String(e?.message ?? e);
@@ -25768,7 +26194,7 @@ ${next}
     ] });
   }
 
-  // multi-desk-1.3.0-work/dsh-ru-wo-su-shu/client/src/App.tsx
+  // client/src/App.tsx
   var import_jsx_runtime20 = __toESM(require_jsx_runtime(), 1);
   var NAV = [
     {
@@ -26014,10 +26440,10 @@ ${next}
     ] });
   }
 
-  // multi-desk-1.3.0-work/dsh-ru-wo-su-shu/client/src/Cover.tsx
+  // client/src/Cover.tsx
   var import_react21 = __toESM(require_react(), 1);
   var import_jsx_runtime21 = __toESM(require_jsx_runtime(), 1);
-  var VERSION = true ? "0.7.0" : "dev";
+  var VERSION = true ? "0.9.4" : "dev";
   function Cover(props) {
     const enterRef = (0, import_react21.useRef)(null);
     const { branding } = useBranding();
@@ -26141,7 +26567,7 @@ ${next}
     );
   }
 
-  // multi-desk-1.3.0-work/dsh-ru-wo-su-shu/client/src/mock/dataset.ts
+  // client/src/mock/dataset.ts
   var MOCK = {
     meta: {
       root: "~/.dsh/ru-wo-su-shu",
@@ -26554,7 +26980,7 @@ ${next}
     ]
   };
 
-  // multi-desk-1.3.0-work/dsh-ru-wo-su-shu/client/src/mock/service.ts
+  // client/src/mock/service.ts
   var TIER_LABEL = { hot: "\u70ED", warm: "\u6E29", cold: "\u51B7", sunk: "\u6C89" };
   var TIERS2 = ["hot", "warm", "cold", "sunk"];
   function clone(value) {
@@ -26689,6 +27115,10 @@ ${next}
     let lastRofmAt = "2026-12-17T15:55:00.000Z";
     let sealState = { sealed: false, at: null, note: "" };
     let mockBackupRuns = 17;
+    const hubScheduleOffSlots = /* @__PURE__ */ new Set();
+    const hubConnections = [
+      { version: 1, kind: "connected", at: "2026-12-26T01:10:00.000Z", slot: "ear-mouth", moduleId: "dsh-ru-shi-wo-wen", name: "\u5982\u662F\u6211\u95FB", moduleVersion: "0.1.0", reason: "registered" }
+    ];
     const mockBackupStats = () => {
       const keep = 15;
       const totalRuns = mockBackupRuns;
@@ -28684,6 +29114,84 @@ ${params.content}`;
         assertWritable();
         throw new Error("\u793A\u4F8B\u6570\u636E\u91CC\u6CA1\u6709\u4F11\u606F\u65F6\u7559\u8A00");
       },
+      async hubAdmin() {
+        const slotDefs = [
+          { slot: "ear-mouth", title: "\u8033 + \u53E3", summary: "\u542C\u4F5C\u606F\u901A\u9053\uFF0C\u6536\u5230\u65E5\u7EC8\u4FE1\u53F7\u540E\u843D\u76D8\u81EA\u5DF1\u7684\u8FD0\u884C\u8D26\u3002", generic: false, module: { id: "dsh-ru-shi-wo-wen", name: "\u5982\u662F\u6211\u95FB", version: "0.1.2", capabilities: ["listen", "speak", "rest-state-reader", "rhythm-event-listener", "daily-close-handler"] } },
+          { slot: "eyes", title: "\u773C", summary: "\u770B\u5C4F\u5E55\u3001\u9875\u9762\u4E0E\u753B\u9762\uFF1B\u4E0E\u5176\u4ED6\u69FD\u4F4D\u4E0D\u4E92\u65A5\u3002", generic: false, module: null },
+          { slot: "hands-feet", title: "\u624B + \u811A", summary: "\u64CD\u4F5C\u754C\u9762\u3001\u79FB\u52A8\u4E0E\u6267\u884C\uFF1B\u5408\u4F53\u69FD\u3002", generic: false, module: null },
+          { slot: "blank-1", title: "\u7A7A\u767D\u69FD\u4F4D", summary: "\u901A\u7528\u7A7A\u4F4D\uFF1B\u5668\u5B98\u63A5\u5165\u540E\u663E\u793A\u5176\u8EAB\u4EFD\u3002", generic: true, module: null },
+          { slot: "blank-2", title: "\u7A7A\u767D\u69FD\u4F4D", summary: "\u901A\u7528\u7A7A\u4F4D\uFF1B\u5668\u5B98\u63A5\u5165\u540E\u663E\u793A\u5176\u8EAB\u4EFD\u3002", generic: true, module: null },
+          { slot: "blank-3", title: "\u7A7A\u767D\u69FD\u4F4D", summary: "\u901A\u7528\u7A7A\u4F4D\uFF1B\u5668\u5B98\u63A5\u5165\u540E\u663E\u793A\u5176\u8EAB\u4EFD\u3002", generic: true, module: null },
+          { slot: "blank-4", title: "\u7A7A\u767D\u69FD\u4F4D", summary: "\u901A\u7528\u7A7A\u4F4D\uFF1B\u5668\u5B98\u63A5\u5165\u540E\u663E\u793A\u5176\u8EAB\u4EFD\u3002", generic: true, module: null }
+        ];
+        const resting = false;
+        return {
+          available: true,
+          package: "dsh-ru-wo-su-shu",
+          version: "0.9.4",
+          title: "\u5982\u6211\u6240\u4E66 \xB7 \u4E2D\u67A2",
+          service: "shengWuZhong",
+          namespace: "shengWuZhong",
+          protocol: 1,
+          scheduleOffSlots: [...hubScheduleOffSlots],
+          disabledSlots: [...hubScheduleOffSlots],
+          connections: clone(hubConnections),
+          lifecycleFile: "\u8FD0\u884C/\u4E2D\u67A2/\u5668\u5B98\u63A5\u5165\u8BB0\u5F55.jsonl",
+          management: {
+            scheduleToggle: true,
+            slotToggle: true,
+            rhythmRefresh: true,
+            lifecycleLimit: 50,
+            scheduleGate: true,
+            dailyCloseSignal: "daily-close",
+            scheduleBoundaryEvents: ["sleep", "rest-start", "rest-end", "wake"],
+            scheduleEvents: ["sleep", "rest-start", "rest-end", "wake", "reminder"],
+            organEvents: ["sleep", "rest-start", "rest-end", "wake", "reminder", "daily-close"],
+            note: "\u5F00\u5173\u53EA\u505C\u6B62\u7EE7\u7EED\u5411\u8BE5\u5668\u5B98\u4F20\u9012\u4F5C\u606F / \u8282\u5F8B\u4FE1\u606F\uFF0C\u4E0D\u65AD\u5F00\u63D2\u4EF6\u767B\u8BB0\uFF0C\u4E5F\u4E0D\u5F71\u54CD\u9192\u6765\u9875\u4E3B\u52A8\u91C7\u96C6\uFF1B\u771F\u5B9E rofm \u65E5\u7EC8\uFF08\u542B\u505C\u673A\u8865\u8DD1\uFF09\u6210\u529F\u540E\u4F1A\u53E6\u53D1 daily-close \u4FE1\u53F7\u3002\u63A5\u5165\u8BB0\u5F55\u53EA\u4FDD\u5B58\u5668\u5B98\u771F\u5B9E\u63A5\u5165\u4E0E\u65AD\u5F00\uFF0C\u5668\u5B98\u81EA\u8EAB\u8FD0\u884C\u8D26\u7531\u5668\u5B98\u63D2\u4EF6\u8BB0\u5F55\u3002"
+          },
+          state: {
+            resting,
+            phase: "active",
+            day: "2026-12-26",
+            time: "10:30",
+            timeZone: "Asia/Shanghai",
+            window: "23:30\u201307:30",
+            relayActive: true,
+            mainDesk: { sessionId: "desk-main", locked: true, title: "\u4E3B\u684C", source: "front-desk" },
+            next: { kind: "sleep", date: "2026-12-26", time: "23:30", source: "schedule" }
+          },
+          slots: slotDefs.map((item, order) => {
+            const scheduleEnabled = !hubScheduleOffSlots.has(item.slot);
+            return {
+              slot: item.slot,
+              order,
+              title: item.title,
+              summary: item.summary,
+              reserved: item.slot === "eyes" || item.slot === "hands-feet",
+              generic: item.generic,
+              overlaps: [],
+              scheduleEnabled,
+              eventEnabled: scheduleEnabled,
+              schedulePaused: resting,
+              deliveryState: !item.module ? "empty" : !scheduleEnabled ? "schedule-off" : resting ? "schedule-paused" : "active",
+              filled: Boolean(item.module),
+              available: !item.module,
+              blockedBy: null,
+              module: item.module ? { ...item.module, slot: item.slot, registeredAt: "2026-12-26T01:10:00.000Z", hasOnEvent: true, hasWakeContent: false } : null
+            };
+          })
+        };
+      },
+      async updateHubSlot(params) {
+        assertWritable();
+        if (params.eventEnabled) hubScheduleOffSlots.delete(params.slot);
+        else hubScheduleOffSlots.add(params.slot);
+        return this.hubAdmin();
+      },
+      async refreshHub() {
+        assertWritable();
+        return this.hubAdmin();
+      },
       async updateDailyAt(params) {
         assertWritable();
         if (params.reset) state.meta.dailyAt = "23:55";
@@ -29110,7 +29618,7 @@ ${text}
 `;
   }
 
-  // multi-desk-1.3.0-work/dsh-ru-wo-su-shu/client/src/service.ts
+  // client/src/service.ts
   function readBootInfo() {
     const fallback = { mode: "mock", api: "/api", token: "" };
     try {
@@ -29207,6 +29715,9 @@ ${text}
       restState: () => call("restState"),
       leaveRestLetter: (params) => call("leaveRestLetter", params),
       deleteRestLetter: (params) => call("deleteRestLetter", params),
+      hubAdmin: () => call("hubAdmin"),
+      updateHubSlot: (params) => call("updateHubSlot", params),
+      refreshHub: () => call("refreshHub"),
       updateDailyAt: (params) => call("updateDailyAt", params),
       updateWeeklyReview: (params) => call("updateWeeklyReview", params),
       changeRoot: (params) => call("changeRoot", params),
@@ -29242,10 +29753,11 @@ ${text}
     "terms",
     "schedule",
     "returningPreview",
-    "restState"
+    "restState",
+    "hubAdmin"
   ]);
 
-  // multi-desk-1.3.0-work/dsh-ru-wo-su-shu/client/src/preview.tsx
+  // client/src/preview.tsx
   var import_jsx_runtime22 = __toESM(require_jsx_runtime(), 1);
   var boot = readBootInfo();
   var service = boot.mode === "live" ? createHttpService(boot) : createMockService();

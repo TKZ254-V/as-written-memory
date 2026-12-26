@@ -737,6 +737,93 @@ export interface RestState {
 	limits: { maxChars: number; maxItems: number }
 }
 
+/** 中枢槽位上登记的器官模块（不含回调函数）。 */
+export interface HubModuleView {
+	slot: string
+	id: string
+	name: string
+	version: string
+	capabilities: string[]
+	registeredAt: string
+	hasOnEvent: boolean
+	hasWakeContent: boolean
+}
+
+/** 中枢的一个器官槽位与作息通道状态。 */
+export interface HubSlotView {
+	slot: string
+	order: number
+	title: string
+	summary: string
+	reserved: boolean
+	generic?: boolean
+	overlaps: string[]
+	/** 作息 / 节律信息是否仍向该槽位传递；旧字段 eventEnabled 同义。 */
+	scheduleEnabled?: boolean
+	eventEnabled: boolean
+	schedulePaused?: boolean
+	deliveryState?: 'empty' | 'active' | 'schedule-off' | 'schedule-paused'
+	filled: boolean
+	available: boolean
+	blockedBy: string | null
+	module: HubModuleView | null
+}
+
+/** 器官真实接入或断开的持久记录；不含器官业务内容。 */
+export interface HubConnectionEvent {
+	version?: number
+	at: string
+	kind: 'connected' | 'disconnected'
+	slot?: string | null
+	moduleId?: string | null
+	name?: string | null
+	moduleVersion?: string | null
+	reason?: string
+}
+
+/** 中枢设置页需要的管理视图。 */
+export interface HubAdminView {
+	available: boolean
+	reason?: string
+	package?: string
+	version?: string
+	title?: string
+	service?: string
+	namespace?: string
+	protocol?: number
+	slots?: HubSlotView[]
+	scheduleOffSlots?: string[]
+	disabledSlots?: string[]
+	connections?: HubConnectionEvent[]
+	lifecycleFile?: string
+	management?: {
+		scheduleToggle?: boolean
+		/** @deprecated 0.9.2 前字段名，等同 scheduleToggle。 */
+		slotToggle?: boolean
+		rhythmRefresh: boolean
+		lifecycleLimit?: number
+		scheduleGate?: boolean
+		dailyCloseSignal?: string
+		/** @deprecated 0.9.2 前字段名；0.9.3 起改为 dailyCloseSignal。 */
+		dailyArchiveHook?: boolean
+		scheduleBoundaryEvents?: string[]
+		scheduleEvents?: string[]
+		organEvents?: string[]
+		note: string
+	}
+	state?: {
+		resting?: boolean
+		phase?: string
+		day?: string
+		time?: string
+		timeZone?: string
+		window?: string
+		relayActive?: boolean
+		mainDesk?: { sessionId: string | null; locked: boolean; title?: string | null; source: string }
+		next?: { kind?: string; date?: string; time?: string; source?: string } | null
+	}
+}
+
 export type PersonaKind = 'identity' | 'habits' | 'impression'
 
 export interface PersonaImportResult {
@@ -1468,6 +1555,12 @@ export interface UiService {
 	leaveRestLetter(params: { text: string; preview?: boolean }): Promise<RestState>
 	/** 撤回一条还没被带到醒来页的留言 */
 	deleteRestLetter(params: { id: string }): Promise<RestState>
+	/** 设置页中枢状态：槽位、器官、主桌、节律与最近事件。 */
+	hubAdmin(): Promise<HubAdminView>
+	/** 暂停 / 恢复某个槽位的中枢事件分发；不卸载器官插件。 */
+	updateHubSlot(params: { slot: string; eventEnabled: boolean; reason?: string }): Promise<HubAdminView>
+	/** 手动推进一次中枢节律对账并返回最新状态。 */
+	refreshHub(): Promise<HubAdminView>
 	/** 改日终归档时间：立刻生效；reset=true 恢复成挂载配置里的时间 */
 	updateDailyAt(params: { dailyAt?: string; reset?: boolean }): Promise<DailyAtResult>
 	/** 改周回顾时间：周一至周日 + 24 小时制；立刻重排 */

@@ -4,6 +4,56 @@
 
 > 版本线说明：**0.1.0 起是公开发行版**；下方 1.0.0–1.7.2 是公开发行前的内部迭代，保留作历史，不与 0.x 连续比较版本号。0.1.0 以内部版 1.7.2 为基线，功能不删。
 
+## 0.9.4（2026-12-26）查错加固：中枢回调隔离、日终超时与失败口径
+
+- **异步 `onEvent` / 订阅者拒绝接住**：`emit()` 对返回 Promise 的回调挂拒绝处理并写中枢告警，不再让 async 器官抛错变成 `unhandledRejection`。
+- **日终并行 + 单器官超时**：`runDailyClose()` 先对在线器官做快照，各器官并行收尾、各自拿到一份 detail 副本；单器官默认超时 5000ms（`HUB_DAILY_CLOSE_TIMEOUT_MS`，支持 `options.timeoutMs`），超时 / 抛错只记该器官失败并继续；白名单计数只接受非负有限数。
+- **rofm 失败口径**：报告含 `stage:'run'` 致命错误时不发 `daily-close`；仅有 `sessionQuery` / 自检等非致命告警时仍发信号。
+- **验证**：`verify:hub` **220 / 0**；新增 `stress:hub` **16 / 0**；`verify:rest-dock` 56 / 0，`verify:returning / relay / archive / rofm-check / checkout` 全过；三项前端构建通过。未在真实 DSH 宿主复跑联调。
+
+## 0.9.3（2026-12-26）日终信号替代器官归档钩子
+
+- **信号口径调整**：真实 rofm（含停机补跑）成功后，中枢不再调用器官自定义 `dailyArchive` 方法，而是向在线器官发送可等待的 `daily-close` 事件，payload 带 `runId / trigger / window / dates`。
+- **不受作息断传影响**：`daily-close` 是日终收尾信号，不是作息提醒；管理员停止作息传递或处于睡眠门控时仍会送达。dry-run、跳过或失败的 rofm 不发送。
+- **器官侧落盘**：《如是我闻》0.1.2 收到信号后，把本次 rofm 时间区间内的私有运行账写入 `日终运行账/YYYY-MM-DD-<runId>.jsonl`，并从活跃账本移除已落盘记录；基础设置和未发送草稿 / 休息收件箱不清空。
+- **管理视图**：`management.dailyCloseSignal` 与 `organEvents` 替代 `dailyArchiveHook`，设置页文案改为“rofm 日终信号”；器官模块不再展示 `hasDailyArchive`。
+- **验证**：`verify-hub` **203 / 0**（含 rofm 包装器成功、跳过、dry-run 和编排异常边界）；器官 `verify-hub-slot` 覆盖区间落盘、区间外与损坏行保留。完整回归与构建在发布前执行。
+
+## 0.9.2（2026-12-26）作息通道、真实上下线账本与器官日终清理
+
+- **职责收敛**：《如我所书》中枢只向器官传递作息 / 节律通道（`sleep`、`rest-start`、`rest-end`、`wake`、`reminder`）；主桌、状态、日终完成等基座内部事件仍可由基座内部订阅者接收，但不再进入器官 `onEvent`。
+- **开关语义收窄**：设置页开关改为「停止 / 恢复作息传递」。关闭后不断开插件登记、不影响醒来页主动采集，也不写器官上下线账本；设置从旧 `disabledSlots` 兼容迁移到 `scheduleOffSlots`，并冗余旧字段供旧读取器识别。
+- **持久上下线账本**：新增 `运行/器官接入记录.jsonl`，只记录器官真实 `connected/disconnected`、槽位、模块 id / 名称 / 版本、原因与时间；同 id 替换、主动释放、中枢关闭和重启读回均有测试。进程崩溃未优雅释放时不伪造断开。设置页「最近事件环」改为「接入 / 断开记录」。
+- **器官自己记账**：《如是我闻》升级到 `0.1.1`，在自己的 `$DSH_HOME/ru-shi-wo-wen/器官运行记录.jsonl` 记录接入、断开、实际收到的作息事件和暂停 / 恢复；不记录语音、回复、人格或记忆正文。
+- **日终清理钩子**：rofm 真实、非 dry-run、未 skipped 且成功后，统一调用在线器官可选的 `dailyArchive`。《如是我闻》按 30 天保留活跃账本，更早记录移入按月 JSONL 归档；器官失败相互隔离，基座只接收数值计数，不复制器官业务正文。
+- **验证**：`verify-hub` **198 / 0**、`verify-rest-dock` **56 / 0**、`verify-returning`、`verify-relay`、`verify:checkout` **117 / 0**、`verify:archive` 全过；基座三项前端构建通过；《如是我闻》`npm test` 全过（version-lock、tsc、core 70、hub-slot、UI 16）。真实 DSH 宿主联调仍受完整运行时目录缺失限制。
+
+## 0.9.1（2026-12-26）通用空白槽与作息事件门控
+
+- **槽位调整**：设置页红框标出的耳、口、手、脚四个拆分预留位改为 `blank-1`～`blank-4` 通用空白槽；不再预填器官名称、说明或合体互斥关系。空槽卡片弱化说明，器官接入后再展示模块名称、版本、能力、接入时间和事件回调能力。`ear-mouth`、`eyes`、`hands-feet` 三个已知位置保留。
+- **作息联动**：所有器官槽在睡眠 / 休息段暂停接收普通中枢事件；`sleep`、`rest-start`、`rest-end`、`wake` 四类边界事件仍会投递，便于器官停收、收尾和恢复。管理员手动停用优先级更高；基座内部订阅者和管理事件环不受自动门控影响。
+- **管理状态可见**：槽位新增 `schedulePaused` 与 `deliveryState`（`empty/active/manual-paused/schedule-paused`），设置页区分「手动暂停」和「作息暂停」，顶部汇总手动暂停 / 作息暂停数量，并在休息段显示提示。作息门控不写 `disabledSlots`、不卸载插件，也不替代器官浏览器端实时停麦停读。
+- **契约与验证**：不新增管理员 remote 方法，仅扩展 `hubAdmin()` 槽位 / `management` 字段；mock、TypeScript 类型、接口文档同步。`verify-hub` **185 / 0**、`verify-rest-dock` **56 / 0**，三项前端构建通过。真实 DSH 宿主联调脚本的槽位 id 已更新，但因临时 DSH 运行时不存在，本轮未执行。
+
+## 0.9.0（2026-12-26）设置页新增「中枢 / 已接入器官」管理状态页
+
+- **可见入口**：设置 → 称呼下方新增「中枢 / 已接入器官」面板。展示中枢版本 / 协议、当前节律与时间时区、醒睡接力状态、锁定主桌、下一棒、已接入 / 暂停 / 预留槽位数量；7 个槽位以卡片展示器官名、版本、能力、事件 / 醒来页能力、互斥关系和当前分发状态。
+- **可管理边界**：已接入槽位可「暂停事件分发 / 恢复事件分发」。暂停后器官登记与插件安装状态保留，但中枢不再向该槽位推送器官 `onEvent`，也不收集它的 `wakeContent` 醒来页段落；设置持久化到 `运行/中枢设置.json`，重启读回。该开关**不是 DSH 插件卸载 / 停用**，浏览器器官自身直接读取的 `restState` 门控也不经过槽位事件分发。
+- **节律对账与事件流**：面板提供「立即节律对账」，手动推进一次 hub 边界计算；最近事件环最多 30 条，只保留 `event/at/day/time/via/window/sessionId/slot/moduleId/reason` 等白名单标量，不含人格、记忆、日记、休息留言或作息条目正文。新增 `slot-enabled` / `slot-disabled` 两类管理事件。
+- **主 UI 契约**：管理员侧 `ruWoSuShu` remote 新增 `hubAdmin()`、`updateHubSlot({slot,eventEnabled,reason?})`、`refreshHub()`；后两者为写 / 动作方法并写审计（`hub-slot-enabled` / `hub-slot-disabled` / `hub-refresh-requested`）。器官侧 `shengWuZhong` remote 仍只暴露 `meta/hubStatus/restState`，管理方法不进入器官白名单。
+- **客户端三通道**：`types.ts`、HTTP `service.ts`、Typert `remote-service.ts` 与 mock 预览服务同步；mock 内置《如是我闻》`ear-mouth` 示例、暂停 / 恢复和事件流，网页原型可直接点按。
+- **验证**：`verify-hub` **175 / 0**（新增管理视图、设置落盘 / 重启读回、暂停后不发事件 / 不采醒来页、恢复后继续分发、非法参数）；`verify-rest-dock` **56 / 0**（无 hub 降级、remote 契约与写方法登记）；基座其余本地回归全过；《如是我闻》0.1.0 `npm test` 全过（类型 0 错、core 70、hub-slot、UI 16）；`npm run build` 重建客户端与网页预览。未在真实 DSH 桌面宿主点按新面板；真实 DSH 0.3.0-rc.4 运行时联调脚本本轮未重跑（临时完整 DSH 安装目录已不在环境中）。
+
+## 0.8.0（2026-12-26）基座自带中枢接口与 7 个器官槽位
+
+- **架构归位**：中枢不再是独立插件，而是《如我所书》基座自己露出的神经。新增 `lib/hub.js`（槽位、事件、节律推进、醒来页段落采集）与 `lib/hub-remote.js`（宿主 + Typert remote 挂载）。`apply` 里创建中枢、`ctx.reflect.provide('shengWuZhong', instance)`；原 `ruWoSuShu` remote（75 方法）、工具（49）与数据格式不变。
+- **槽位**：`ear-mouth`、`eyes`、`hands-feet`、`ears`、`mouth`、`hands`、`feet` 共 7 个；合体槽位与对应单槽位互斥，单槽位之间可并存。`registerModule` 校验必填 / 非法 manifest，并禁止器官传 `mainDesk` / `applyText` 覆写基座。
+- **宿主 / 浏览器接口**：`ctx.get('shengWuZhong')` 有 `registerModule / slots / slot / module / mainDesk / isCurrentMain / state / status / collectWakeContent / on / off` 及 `await restState() / meta() / hubStatus()`；`remote.shengWuZhong` 只暴露 `meta / hubStatus / restState` 三个无参只读方法。`restState` 为精简公开字段，无留言 / 人格 / 记忆 / 日记 / 条目正文。
+- **事件**：`wake / sleep / rest-start / rest-end / main-desk-change / reminder / daily-archive-done / module-registered / module-removed / state-change`。`sleep → rest-start`、`rest-end → wake`；跨段按时间补发，启动不重放；`运行/中枢事件.json` 记幂等键 14 天，不记正文。调度器边界定时器 + 30 秒巡检 + `pre-step` 兜底；作息 / 接力 / 主桌工具与 `rofm_run` 接入刷新 / 事件。
+- **醒来页**：`buildReturningPage` 支持器官 `wakeContent` 只读段落（8 段 × 8 行 / 总 40 行 / 每行 600 字），预览不消耗，器官异常不拦页。
+- **接口文档**：新增 [中枢接口说明.md](./中枢接口说明.md)；`package.json` `files` 收录。
+- **验证**：`scripts/verify-hub.mjs` **156 / 0**；`scripts/verify-hub-runtime.mjs` 在真实 DSH 0.3.0-rc.4 / Cordis 上两种加载顺序全过（`ctx.reflect.provide` 挂载成功，`ear-mouth` 登记 `ru-shi-wo-wen@0.1.0`）；原有 17 个回归脚本全过；《如是我闻》0.1.0 的 `verify-hub-slot` **34 / 0**、核心 **70 / 0**、UI **16 / 0**、类型检查 0 错。未验证项：未在真实 DSH 桌面宿主里实际点按麦克风 / 朗读走查（由接口联调与预览走查覆盖）。
+
 ## 0.7.0（2026-12-26）睡前缓冲：到点前 2–5 分钟先提醒，让入睡有个过程
 
 - **为什么**：睡觉不该到点直接关停。到点前先给 2–5 分钟收尾，再从「开始准备睡」走到「到点去睡」；这 2–5 分钟仍是醒着，不算休息段、不锁输入。
