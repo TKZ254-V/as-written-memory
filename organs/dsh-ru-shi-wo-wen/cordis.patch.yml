@@ -1,0 +1,50 @@
+# 《如是我闻》—— DSH 客户端语音插件挂载补丁（纯本地 / 离线链路）
+#
+# 用法：把本包加入 profile 后启用本 bundle；或把下面这段 insert 复制到
+# profile 自己的 cordis.patch.yml / $DSH_HOME/cordis.patch.yml。
+#
+# 兼容 DSH 0.2.2-rc.5 及以上（含 0.2.2-rc.x / 0.2.3 / 0.3.x / 0.4.x）。
+# 版本：0.1.4（2026-12-26 查错加固：账本完整性、热重载重新登记、状态读取缓存与失败态界面）。
+# 宿主侧负责 ear-mouth 登记、作息事件订阅、私有 JSONL 账本和日终区间文件；
+# 全部语音能力在浏览器端 client/src（构建为 lib/client.js），不新增任何外网请求：
+#
+#   听：输入框上方任务条开启「开始聆听」→ 浏览器采集 + VAD 分段 → 16 kHz 单声道
+#       PCM16 WAV → 宿主 speech remote（DSH 官方「语音输入」Bundle 的本地
+#       sensevoice-local Provider，转写请求显式带 providerId，不走云端）。
+#       首次使用需准备一次离线模型（约 239 MB，DSH 宿主负责下载并缓存）；之后
+#       断网可用。也可按 DSH 文档预置模型目录做到首启即离线。
+#       收句后在本地做 F0（基频）分析：音高范围、升 / 降 / 起伏 / 平、尾音方向，
+#       任务条展示音高曲线与描述；可把「语调：…」附在听到的话后面让智能体感知。
+#   说：自动朗读智能体新回复（浏览器 / 操作系统本地音色 speechSynthesis，
+#       不联网）；音色、语速、基准音调、音量可在任务条「设置」里调整；默认
+#       逐句自适应音调：疑问句更高、感叹句更亮、陈述句随篇幅轻微下降。
+#   反馈：听到的话在草稿为空且空闲时自动发送进当前会话 → 智能体回复 → 朗读；
+#       已有草稿或正在发送时只接在草稿末尾；朗读中检测到你开口可立即停读。
+#   协同（可选，1.2.0+）：只读《如我所书》公开的 remote.ruWoSuShu.restState()
+#       休息段字段（不读人格 / 记忆 / 留言正文）；休息段中若宿主提供
+#       conversation.blocks 软锁，任务条与设置面板整条隐藏（旧宿主退回 restState
+#       且只影响休息中的主桌）；同时立即停麦、停读并拒绝新的聆听/朗读；休息中
+#       若仍收到识别结果，按设置暂存到内存感知收件箱（默认，上限 16 条、不落盘）
+#       或丢弃，醒来/叫醒后按原顺序放回输入框（不自动发送）。事件信封
+#       dsh.perception.v1 与路由规则见 PERCEPTION.md，供后续《所见所得》复用。
+#       未安装《如我所书》或版本不提供该命名空间时自动降级，独立运行不受影响。
+#
+# 0.1.0：作为器官接入《如我所书》0.8.0 自带中枢（服务名 shengWuZhong）的 ear-mouth（耳朵 + 口）槽位；
+#   宿主侧发现 ctx.get('shengWuZhong') 就登记模块，中枢晚加载时用 ctx.inject(['shengWuZhong'], …) 补登记
+#   （无 inject 的旧宿主退回短轮询）；0.1.1 起 onEvent 只接收 wake / sleep / rest-start / rest-end / reminder。
+#   客户端读休息状态优先 remote.shengWuZhong.restState()，回退旧 remote.ruWoSuShu.restState()。
+#   没装《如我所书》0.8.0+ 时照常独立运行；无需改 config。
+# 0.1.2：收到中枢 daily-close 后，把 rofm window 区间内活跃账写入 日终运行账/ 并压缩；
+#   不清浏览器设置、未发送草稿或休息收件箱，不记录语音 / 回复正文，也不写基座档案。
+# 0.1.4：daily-closed 持久化累计次数与门控；损坏行原样保留 + 原子写；同 runId 幂等 / 合并归档；
+#   中枢热重载后重新登记；状态读取缓存；设置面板失败态与自动重试提示。
+# 0.1.3：设置面板展示接入、作息门控和日终落盘计数；新增只读 remote.ruShiWoWen.organStatus()。
+#
+# 前提：在 DSH 插件管理中启用「语音输入」Bundle（@deepseek-ai/dsh-experimental-voice-input-bundle，
+# 0.2.2-rc.5 与 0.3.x 均自带，默认关闭）；未启用时插件仍会加载，任务条会给出明确提示。
+# 所有偏好存在浏览器 localStorage（键 ru-shi-wo-wen:settings:v1；首次读取会从
+# 旧版《听说》的 ting-shuo:settings:v1 自动迁移），不改宿主配置。
+- insert:
+    - id: ru-shi-wo-wen
+      name: dsh-ru-shi-wo-wen
+      config: {}

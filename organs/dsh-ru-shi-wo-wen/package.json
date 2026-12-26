@@ -1,0 +1,74 @@
+{
+  "name": "dsh-ru-shi-wo-wen",
+  "version": "0.1.4",
+  "description": "《如是我闻》—— DeepSeek Harness 客户端语音插件：让智能体听见、说话并回应。纯本地离线链路：听——DSH 本地 SenseVoice 识别麦克风并本地分析音高/音调变化（升降、起伏、尾音，可附在消息里让智能体感知）；说——浏览器/操作系统本地音色自动朗读，音色、语速、基准音调、音量可调，并按句型逐句自适应音高；作为器官登记到基座《如我所书》自带中枢的 ear-mouth（耳朵 + 口）槽位，只读 remote.shengWuZhong.restState()（回退 remote.ruWoSuShu）并听节律事件：休息段整条隐藏、停麦停读，听到的话可暂存（醒来放回输入框）或丢弃。兼容 DSH 0.2.2-rc.5 及以上（含 0.3.x）。",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "client/src",
+    "design",
+    "scripts",
+    "cordis.patch.yml",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "PERCEPTION.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [],
+      "immediately": false
+    }
+  },
+  "engines": {
+    "node": ">=20",
+    "dsh": ">=0.2.2-rc.5"
+  },
+  "scripts": {
+    "build:client": "node scripts/build-client.mjs",
+    "build:preview": "node scripts/build-preview.mjs",
+    "build": "npm run build:client && npm run build:preview",
+    "verify:core": "node scripts/verify-core.mjs",
+    "verify:ui": "node scripts/verify-ui.mjs",
+    "verify": "npm run verify:core && npm run verify:ui",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "verify:all": "node scripts/verify-all.mjs",
+    "test": "node scripts/verify-all.mjs",
+    "stress:organ": "node scripts/stress-organ.mjs"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "voice",
+    "offline",
+    "tts",
+    "stt",
+    "speech-to-text",
+    "speech-synthesis",
+    "sensevoice",
+    "read-aloud",
+    "perception"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "esbuild": "^0.25.12",
+    "puppeteer-core": "^26.3.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "typescript": "^5.9.3"
+  }
+}
