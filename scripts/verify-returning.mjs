@@ -48,7 +48,7 @@ import {
 import { storageUsage } from '../lib/housekeeping.js'
 import { createNotifier } from '../lib/notify.js'
 import { createPaths } from '../lib/paths.js'
-import { relayFile } from '../lib/schedule-relay.js'
+import { relayEvents, relayFile } from '../lib/schedule-relay.js'
 import {
 	HUMAN_IMPRESSION_TEMPLATE,
 	PERSONA_TEMPLATES,
@@ -370,7 +370,7 @@ console.log('A1c. 一次性明日醒来与日终递话')
 		})
 		Date.now = () => NOW
 		const twTool = tools.find((t) => t.name === 'set_tomorrow_wake')
-		check('工具 set_tomorrow_wake 存在且描述说明只改明天', Boolean(twTool) && twTool.description.includes('只改明天一天') && tools.length === 47)
+		check('工具 set_tomorrow_wake 存在且描述说明只改明天', Boolean(twTool) && twTool.description.includes('只改明天一天') && tools.length === 48)
 		const exec = { name: 'set_tomorrow_wake', agent: { id: 'desk-main' } }
 		const freeEarly = addEntry(paths, { time: '07:40', event: '晨读' })
 		const blocked = await twTool.execute({ time: '08:00' }, exec).then(() => '', (e) => e.message)
@@ -505,6 +505,7 @@ console.log('A1d. 1.6.0：每日作息（底表 + 今天）、不绑桌、可选
 
 		const updBase = await updTool.execute({ id: sleepId, time: '23:00', scope: 'base' }, mainExec('update_schedule'))
 		check('照旧的睡觉跟着底表走：scope=base 改成 23:00 后，今天和明天都读到 23:00', updBase.ok === true && updBase.scope === 'base' && loadEntries(paths).find((e) => e.id === sleepId).time === '23:00' && effectiveEntries(paths, day).find((e) => e.id === sleepId).time === '23:00' && effectiveEntries(paths, '2026-12-21').find((e) => e.id === sleepId).time === '23:00')
+		check('0.4.2：改作息表睡觉（底表）时，自动把下一棒睡下补进接力（今晚 23:00）', updBase.relaySync?.action === 'added' && updBase.relaySync?.reason === 'schedule-sleep' && relayEvents(paths).length === 1 && relayEvents(paths)[0].kind === 'sleep' && relayEvents(paths)[0].date === day && relayEvents(paths)[0].time === '23:00')
 		const updBaseWake = await updTool.execute({ id: wakeId, time: '07:20', scope: 'base' }, mainExec('update_schedule'))
 		check('被今天覆盖的醒来不跟底表变：今天仍 07:40；明天（未排）读到新的 07:20', updBaseWake.ok === true && loadEntries(paths).find((e) => e.id === wakeId).time === '07:20' && effectiveEntries(paths, day).find((e) => e.id === wakeId).time === '07:40' && effectiveEntries(paths, '2026-12-21').find((e) => e.id === wakeId).time === '07:20')
 
@@ -542,9 +543,9 @@ console.log('A1d. 1.6.0：每日作息（底表 + 今天）、不绑桌、可选
 		check('dueEntries 跟着今天草稿走：今天 12:30 已提醒不重复；明天照底表也该提醒', dueEntries(paths, { time: '12:30', day }).length === 0 && dueEntries(paths, { time: '12:30', day: '2026-12-21' }).some((e) => e.slot === 'meal'))
 
 		const pagePlanned = buildReturningPage({ paths, config, now: NOW })
-		check('今天排过之后：醒来页不再说「今天还没安排」，用今天的时间', pagePlanned.schedulePlanned === true && !pagePlanned.text.includes('今天还没安排') && pagePlanned.text.includes('醒来 07:40') && pagePlanned.text.includes('作息表 6 条'))
+		check('今天排过之后：醒来页不再说「今天还没安排」，按接力显示生效的 6 条', pagePlanned.schedulePlanned === true && !pagePlanned.text.includes('今天还没安排') && pagePlanned.text.includes('醒睡接力 6 条（睡觉 23:00、吃饭 12:30 / 18:30）'), pagePlanned.text.replace(/\n/g, ' | '))
 		const pageNext = buildReturningPage({ paths, config, now: NEXT_DAY })
-		check('第二天第一次醒来又提醒「今天还没安排」，沿用底表（醒来 07:20、睡觉 23:00）', pageNext.schedulePlanned === false && pageNext.text.includes('今天还没安排；先照底表铺着') && pageNext.text.includes('醒来 07:20') && pageNext.text.includes('睡觉 23:00'))
+		check('第二天：接力已启用就按接力说「醒睡接力 5 条」，不再退回旧表“今天还没安排”提示', pageNext.schedulePlanned === true && !pageNext.text.includes('今天还没安排') && pageNext.text.includes('醒睡接力 5 条（吃饭 12:30 / 18:30）'), pageNext.text)
 
 		Date.now = () => NEXT_DAY
 		const day2Add = await addTool.execute({ time: '10:00', event: '第二天的散步' }, mainExec('add_schedule'))
@@ -584,7 +585,7 @@ console.log('A1e. 1.6.1：地基各自「照旧」/ 今天覆盖（plan_today）
 		const listTool = tools.find((t) => t.name === 'list_schedule')
 		const addTool = tools.find((t) => t.name === 'add_schedule')
 		const updTool = tools.find((t) => t.name === 'update_schedule')
-		check('工具层：plan_today 存在（1.6.1 起工具 45；1.7.0 起共 46）', Boolean(planTool) && tools.length === 47 && planTool.description.includes('三项都照旧也算今天排过'))
+		check('工具层：plan_today 存在（1.6.1 起工具 45；1.7.0 起共 46；0.6.0 起 48）', Boolean(planTool) && tools.length === 48 && planTool.description.includes('三项都照旧也算今天排过'))
 
 		const base = loadEntries(paths)
 		const wakeId = base.find((e) => e.slot === 'wake').id
@@ -1550,7 +1551,7 @@ console.log('I. 1.3.0：不想提起、印象卡同意、记事簿分组')
 		const mainExec = { name: 'main', agent: { id: 'desk-main', session: { header: { title: '主桌' } } } }
 		const sideExec = { name: 'side', agent: { id: 'desk-side', session: { header: {} } } }
 		const toolNames = tools.map((t) => t.name)
-		check('工具：新增 set_memory_rest / agree_memory_rest_open / leave_side_note（共 47 个，含 1.7.1 go_to_desk 与 0.2.0 set_next_wake_sleep）', ['set_memory_rest', 'agree_memory_rest_open', 'leave_side_note', 'go_to_desk'].every((n) => toolNames.includes(n)) && tools.length === 47)
+		check('工具：新增 set_memory_rest / agree_memory_rest_open / leave_side_note（共 48 个，含 1.7.1 go_to_desk 与 0.2.0 set_next_wake_sleep）', ['set_memory_rest', 'agree_memory_rest_open', 'leave_side_note', 'go_to_desk'].every((n) => toolNames.includes(n)) && tools.length === 48)
 
 		// —— 记忆段「不想提起」
 		const writeSeg = tools.find((t) => t.name === 'write_memory_segment')
@@ -1945,7 +1946,7 @@ console.log('L. 1.4.0：公共区域（最多三间、自由增改、不登记�
 		const executor = { name: 'public-area-test', agent: { id: 'desk-public', session: { header: { title: '公共区域测试桌' } } } }
 		const auditBefore = existsSync(paths.audit) ? readFileSync(paths.audit, 'utf8') : ''
 		const wantTools = ['list_public_rooms', 'write_public_room', 'put_public_file', 'read_public_file', 'delete_public_file', 'request_delete_public_room', 'agree_public_room_delete', 'cancel_delete_public_room']
-		check('公共区域的 8 个工具都在（全插件 47 个）', wantTools.every((name) => tools.some((t) => t.name === name)) && tools.length === 47)
+		check('公共区域的 8 个工具都在（全插件 48 个）', wantTools.every((name) => tools.some((t) => t.name === name)) && tools.length === 48)
 
 		const writeRoom = tools.find((t) => t.name === 'write_public_room')
 		const created = await writeRoom.execute({ name: '客厅', description: '一起待着的地方' }, executor)

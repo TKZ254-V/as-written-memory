@@ -161,7 +161,7 @@ const AT = (iso) => Date.parse(iso)
 {
 	const w = world()
 	const relayTool = w.tools.find((t) => t.name === 'set_next_wake_sleep')
-	check('工具 set_next_wake_sleep 已注册', Boolean(relayTool) && w.tools.length === 47)
+	check('工具 set_next_wake_sleep 已注册', Boolean(relayTool) && w.tools.length === 48)
 	check('工具描述说明醒睡接力与「一次只定下一个节点」', relayTool?.description.includes('醒睡接力') && relayTool?.description.includes('一次只定下一个还没到的节点'))
 	let nonMain = ''
 	try {

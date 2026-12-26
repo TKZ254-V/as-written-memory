@@ -247,7 +247,7 @@ function SchedulePanel(props: { service: ViewProps['service']; toast: ViewProps[
 			>
 			{view.relay?.active ? (
 				<p className="note note-warn">
-					{term('醒睡接力启用后，旧的醒来 / 睡觉只作参考；实际醒睡看上面的醒睡日历与接力（set_next_wake_sleep）。下面的旧表仍可改，但不再驱动实际醒来 / 睡觉与睡觉提醒。')}
+					{term('醒睡接力启用后，旧的醒来只作参考；睡觉时间会在设置时自动补 / 对齐接力里的下一棒睡下，接力里缺睡下时也会按它自动补上（手动另定的睡下不覆盖）。实际醒睡看上面的醒睡日历与接力（set_next_wake_sleep）；下面的旧表仍可改。')}
 				</p>
 			) : null}
 			<p className="note">

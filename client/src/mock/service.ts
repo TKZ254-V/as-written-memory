@@ -136,11 +136,11 @@ function dayEntry(day: any): DayEntry {
 const MOCK_AUDIT_GROUPS = {
 	access: ['private-diary-ai-access', 'private-diary-ai-write-detected', 'persona-ai-access', 'persona-ai-write-detected', 'space-ai-access', 'space-ai-write-detected', 'admin-open-confirmed', 'admin-open-agreed'],
 	declared: ['admin-open-declared', 'admin-open-declared-only', 'admin-open-paired', 'admin-open-blocked', 'admin-open-stripped', 'keyring-tier-requested'],
-	write: ['private-diary-write', 'private-diary-admin-change', 'shared-diary-write', 'file-imported', 'memory-segment-written', 'persona-write', 'persona-imported', 'persona-import-reverted', 'persona-admin-change', 'impression-observed', 'impression-consolidated', 'human-impression-written', 'habit-checked-in', 'space-admin-change', 'space-file-written', 'home-named', 'keyring-register', 'keyring-set-tier', 'keyring-tier-agreed', 'keyring-tier-denied', 'keyring-tier-cancelled', 'house-move-exported'],
+	write: ['private-diary-write', 'private-diary-admin-change', 'self-note-left', 'self-note-cleared', 'shared-diary-write', 'file-imported', 'memory-segment-written', 'persona-write', 'persona-imported', 'persona-import-reverted', 'persona-admin-change', 'impression-observed', 'impression-consolidated', 'human-impression-written', 'habit-checked-in', 'space-admin-change', 'space-file-written', 'home-named', 'keyring-register', 'keyring-set-tier', 'keyring-tier-agreed', 'keyring-tier-denied', 'keyring-tier-cancelled', 'house-move-exported'],
 	guard: ['constitution-write-denied', 'self-destruct-denied', 'blackbox-access-denied', 'main-desk-denied'],
 	rofm: ['rofm-run', 'rofm-run-failed'],
 	compaction: ['compaction-run', 'compaction-failed', 'compaction-unsupported'],
-	settings: ['terms-changed', 'daily-at-changed', 'schedule-added', 'schedule-updated', 'schedule-removed', 'schedule-day-planned', 'schedule-relay-set', 'schedule-open-agreed', 'schedule-reminder', 'schedule-reminder-missed', 'schedule-catchup-injected', 'tomorrow-wake-set', 'tomorrow-wake-cleared', 'day-end-wake-question', 'returning-injected', 'compaction-settings-changed', 'weekly-review-changed'],
+	settings: ['terms-changed', 'daily-at-changed', 'schedule-added', 'schedule-updated', 'schedule-removed', 'schedule-day-planned', 'schedule-relay-set', 'schedule-relay-synced', 'schedule-open-agreed', 'schedule-reminder', 'schedule-reminder-missed', 'sleep-winddown', 'sleep-winddown-missed', 'schedule-catchup-injected', 'tomorrow-wake-set', 'tomorrow-wake-cleared', 'day-end-wake-question', 'returning-injected', 'keyring-cue-injected', 'compaction-settings-changed', 'weekly-review-changed'],
 	constitution: ['constitution-placed', 'constitution-draft-proposed', 'constitution-signed', 'constitution-activated', 'constitution-draft-rejected', 'house-move-export-requested', 'house-move-export-approved', 'house-move-export-denied', 'house-move-export-cancelled'],
 	frontDesk: ['front-desk-requested', 'front-desk-changed', 'front-desk-rejected', 'front-desk-cancelled', 'front-desk-expired', 'front-desk-stale', 'front-desk-emergency-changed', 'front-desk-pointer-cleared', 'front-desk-templates-changed', 'front-desk-notice', 'front-desk-agent-move-limited'],
 	desk: ['go-to-desk-started', 'go-to-desk-returned', 'go-to-desk-failed', 'desk-delegation-sent', 'desk-delegation-replied', 'desk-delegation-failed'],
@@ -168,7 +168,7 @@ const MOCK_BEHAVIOR_KINDS = [...new Set([
 	...MOCK_AUDIT_GROUPS.compaction,
 	...MOCK_AUDIT_GROUPS.desk,
 	'memory-rested', 'memory-rest-restored', 'side-note-left', 'desk-notes-injected',
-	'rest-letter-left', 'rest-letter-retracted', 'rest-letters-injected',
+	'rest-letter-left', 'rest-letter-retracted', 'rest-letters-injected', 'keyring-cue-injected',
 ])]
 
 const MOCK_AUDIT_ALL_GROUPS = { ...MOCK_AUDIT_GROUPS, security: MOCK_SECURITY_KINDS, behavior: MOCK_BEHAVIOR_KINDS }
@@ -320,7 +320,7 @@ export function createMockService(): UiService {
 		const y = day.d.slice(0, 4)
 		const m = day.d.slice(5, 7)
 		const d = day.d.slice(8, 10)
-		const cn = `${y}年${Number(m)}月${Number(d)}日`
+		const cn = `${y}年${m}月${d}日`
 		if (layer === '表') return `档案楼/一层/${y}年—${m}月/${cn}—表.md`
 		if (layer === '里') return `档案楼/一层/${y}年—${m}月/${cn}—里.md`
 		if (layer === 'shared') return `档案楼/三层/${cn}.md`
@@ -332,7 +332,8 @@ export function createMockService(): UiService {
 	const relOfImported = (day: any) => {
 		const y = day.d.slice(0, 4)
 		const m = day.d.slice(5, 7)
-		const cn = `${y}年${Number(m)}月${Number(day.d.slice(8, 10))}日`
+		const d = day.d.slice(8, 10)
+		const cn = `${y}年${m}月${d}日`
 		return `档案楼/一层/${y}年—${m}月/${cn}—导入.md`
 	}
 
@@ -781,7 +782,7 @@ export function createMockService(): UiService {
 			}
 			for (const day of state.days as any[]) {
 				if (relOfImported(day) === rel) {
-					const body = `# ${day.d.slice(0, 4)}年${Number(day.d.slice(5, 7))}月${Number(day.d.slice(8, 10))}日 — 导入原文\n\n> 由界面导入；rofm 不会覆盖这个文件。\n\n${day.importedText}\n`
+					const body = `# ${day.d.slice(0, 4)}年${day.d.slice(5, 7)}月${day.d.slice(8, 10)}日 — 导入原文\n\n> 由界面导入；rofm 不会覆盖这个文件。\n\n${day.importedText}\n`
 					return {
 						rel,
 						bytes: body.length,
@@ -808,7 +809,7 @@ export function createMockService(): UiService {
 					}
 				}
 				for (const seg of day.segments ?? []) {
-					const segRel = `档案楼/二层/${day.d.slice(0, 4)}年${Number(day.d.slice(5, 7))}月${Number(day.d.slice(8, 10))}日-${seg.id.slice(-2)}.md`
+					const segRel = `档案楼/二层/${day.d.slice(0, 4)}年${day.d.slice(5, 7)}月${day.d.slice(8, 10)}日-${seg.id.slice(-2)}.md`
 					if (segRel !== rel) continue
 					const content = `# 记忆段 ${seg.id}\n\n- 编号：${seg.id}\n- 日期：${day.d}\n- 关键词：${(seg.kw as string[]).join('、')}\n\n---\n\n${seg.tx}\n`
 					return {
@@ -1040,7 +1041,7 @@ export function createMockService(): UiService {
 					segments.push({
 						id: seg.id,
 						date: day.d,
-						path: `档案楼/二层/${day.d.slice(0, 4)}年${Number(day.d.slice(5, 7))}月${Number(day.d.slice(8, 10))}日-${seg.id.slice(-2)}.md`,
+						path: `档案楼/二层/${day.d.slice(0, 4)}年${day.d.slice(5, 7)}月${day.d.slice(8, 10)}日-${seg.id.slice(-2)}.md`,
 						keywords: seg.kw,
 						summary: seg.tx,
 						match: 3,
@@ -1787,7 +1788,7 @@ export function createMockService(): UiService {
 				const id = `${params.date.replace(/-/g, '')}-${String(seq).padStart(2, '0')}`
 				day.segments = [...(day.segments ?? []), { id, kw: params.keywords ?? [], tx: params.content }]
 				day.segs = seq
-				path = `档案楼/二层/${day.d.slice(0, 4)}年${Number(day.d.slice(5, 7))}月${Number(day.d.slice(8, 10))}日-${String(seq).padStart(2, '0')}.md`
+				path = `档案楼/二层/${day.d.slice(0, 4)}年${day.d.slice(5, 7)}月${day.d.slice(8, 10)}日-${String(seq).padStart(2, '0')}.md`
 			} else if (params.layer === 'layer3') {
 				appended = Boolean(day.sharedAdmin)
 				day.sharedAdmin = `${day.sharedAdmin ? day.sharedAdmin + '\n\n' : ''}〔导入：${name}〕\n\n${params.content}`
@@ -1853,6 +1854,7 @@ export function createMockService(): UiService {
 				catchUpOnStart: meta.catchUpOnStart,
 				dedupWindowMs: meta.dedupWindowMs,
 				aiTouchWindowMs: meta.aiTouchWindowMs,
+				sleepLeadMinutes: meta.sleepLeadMinutes,
 				watchIntervalMs: meta.watchIntervalMs,
 				mainSessionId: meta.mainSessionId,
 				adminOpenPrefix: meta.adminOpenPrefix,
@@ -2689,7 +2691,7 @@ function suggestionsOf(keyring: any[]): string[] {
 }
 
 function renderLayer(day: any, layer: '表' | '里' | 'shared' | 'priv'): string {
-	const cn = `${day.d.slice(0, 4)}年${Number(day.d.slice(5, 7))}月${Number(day.d.slice(8, 10))}日`
+	const cn = `${day.d.slice(0, 4)}年${day.d.slice(5, 7)}月${day.d.slice(8, 10)}日`
 	if (layer === 'shared') {
 		return `# 共同日记 ${cn}\n\n## 智能体\n\n${day.sharedAI ?? ''}\n\n## 管理员\n\n${day.sharedAdmin ?? ''}\n`
 	}

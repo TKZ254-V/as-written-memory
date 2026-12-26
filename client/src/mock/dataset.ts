@@ -9,9 +9,10 @@ export const MOCK = {
   meta: {
     root: '~/.dsh/ru-wo-su-shu', dsh: '0.3.0-rc.2', engines: '>=0.2.1-rc.2', timeZone: 'Asia/Shanghai',
     dailyAt: '23:55', dayStartHour: 0, backupSinceHour: 17, maxCatchUpDays: 7, catchUpOnStart: true,
-    dedupWindowMs: 180000, aiTouchWindowMs: 15000, watchIntervalMs: 10000, mainSessionId: '', adminOpenPrefix: '!admin-open',
+    dedupWindowMs: 180000, aiTouchWindowMs: 15000, sleepLeadMinutes: 5, watchIntervalMs: 10000, mainSessionId: '', adminOpenPrefix: '!admin-open',
     weeklyReview: { enabled: true, weekday: 0, time: '20:00' },
-    features: { fileChanged: true, memorySegments: true, keyringTiers: true, constitutionGuard: true, constitutionInject: false, returningPage: true },
+    features: { fileChanged: true, memorySegments: true, keyringTiers: true, constitutionGuard: true, constitutionInject: false, returningPage: true, keyringCue: true },
+    keyringCue: { dailyLimit: 3 },
   },
   rofm: { lastRunAt: '2026-12-14 23:55', nextRunAt: '今天 23:55', window: '2026-12-13 17:00 → 2026-12-14 23:55', catchUp: false },
   counts: { originals: 12, originalDays: 6, segments: 17, shared: 6, private: 7 },

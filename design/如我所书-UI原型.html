@@ -19324,10 +19324,13 @@ option {
     "schedule-added": "\u4F5C\u606F\u8868\u52A0\u4E86\u4E00\u6761",
     "schedule-day-planned": "\u4F5C\u606F\u8868\u6392\u4E86\u4ECA\u5929",
     "schedule-relay-set": "\u9192\u7761\u63A5\u529B\uFF1A\u5B9A\u4E86\u4E0B\u4E00\u68D2",
+    "schedule-relay-synced": "\u9192\u7761\u63A5\u529B\uFF1A\u6309\u4F5C\u606F\u8868\u8865\u4E86\u7761\u4E0B",
     "schedule-removed": "\u4F5C\u606F\u8868\u5220\u4E86\u4E00\u6761",
     "schedule-open-agreed": "\u4E3B\u4F1A\u8BDD\u540C\u610F\u6253\u5F00\u4F5C\u606F",
     "schedule-reminder": "\u4F5C\u606F\u63D0\u9192",
     "schedule-reminder-missed": "\u4F5C\u606F\u63D0\u9192\u6CA1\u9001\u5230",
+    "sleep-winddown": "\u7761\u524D\u7F13\u51B2\u63D0\u9192",
+    "sleep-winddown-missed": "\u7761\u524D\u7F13\u51B2\u63D0\u9192\u6CA1\u9001\u5230",
     "schedule-catchup-injected": "\u8865\u4E0A\u7684\u4F5C\u606F\u63D0\u9192",
     "day-end-wake-question": "\u65E5\u7EC8\u95EE\u4E00\u53E5",
     "tomorrow-wake-set": "\u5B9A\u4E86\u660E\u5929\u665A\u70B9\u8D77",
@@ -19408,7 +19411,10 @@ option {
     "desk-notes-injected": "\u4FA7\u684C\u7559\u8A00\u5DF2\u6295\u9012",
     "rest-letter-left": "\u7559\u4E86\u4E00\u53E5\u8BDD\u5230\u9192\u6765",
     "rest-letter-retracted": "\u64A4\u56DE\u4F11\u606F\u65F6\u7559\u8A00",
-    "rest-letters-injected": "\u4F11\u606F\u65F6\u7559\u8A00\u5DF2\u5E26\u5230\u9192\u6765"
+    "rest-letters-injected": "\u4F11\u606F\u65F6\u7559\u8A00\u5DF2\u5E26\u5230\u9192\u6765",
+    "keyring-cue-injected": "\u9012\u4E86\u4E00\u53E5\u94A5\u5319\u6263\u7EBF\u7D22",
+    "self-note-left": "\u7761\u524D\u7ED9\u660E\u5929\u7684\u81EA\u5DF1\u7559\u4E86\u4E00\u53E5",
+    "self-note-cleared": "\u6536\u56DE\u4E86\u8FD8\u6CA1\u770B\u7684\u7761\u524D\u7559\u8BDD"
   };
   function kindLabel(kind) {
     if (!kind) return "\u2014";
@@ -19539,8 +19545,8 @@ option {
   ];
   var cnDate = (date) => {
     const y = date.slice(0, 4);
-    const m = Number(date.slice(5, 7));
-    const d = Number(date.slice(8, 10));
+    const m = date.slice(5, 7);
+    const d = date.slice(8, 10);
     return y + "\u5E74" + m + "\u6708" + d + "\u65E5";
   };
   var IMPORT_BLOCK_RE = /<!-- rwss:import:begin -->[\s\S]*?<!-- rwss:import:end -->\n?/g;
@@ -21582,7 +21588,7 @@ ${line}`;
           sub: `\u4ECA\u5929 ${view.day.slice(5)} \xB7 ${view.entries.length} \u6761 \xB7 \u53EA\u8BFB`,
           actions: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(Btn, { variant: "quiet", onClick: () => void load(), children: "\u5237\u65B0" }),
           children: [
-            view.relay?.active ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "note note-warn", children: term("\u9192\u7761\u63A5\u529B\u542F\u7528\u540E\uFF0C\u65E7\u7684\u9192\u6765 / \u7761\u89C9\u53EA\u4F5C\u53C2\u8003\uFF1B\u5B9E\u9645\u9192\u7761\u770B\u4E0A\u9762\u7684\u9192\u7761\u65E5\u5386\u4E0E\u63A5\u529B\uFF08set_next_wake_sleep\uFF09\u3002\u4E0B\u9762\u7684\u65E7\u8868\u4ECD\u53EF\u6539\uFF0C\u4F46\u4E0D\u518D\u9A71\u52A8\u5B9E\u9645\u9192\u6765 / \u7761\u89C9\u4E0E\u7761\u89C9\u63D0\u9192\u3002") }) : null,
+            view.relay?.active ? /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "note note-warn", children: term("\u9192\u7761\u63A5\u529B\u542F\u7528\u540E\uFF0C\u65E7\u7684\u9192\u6765\u53EA\u4F5C\u53C2\u8003\uFF1B\u7761\u89C9\u65F6\u95F4\u4F1A\u5728\u8BBE\u7F6E\u65F6\u81EA\u52A8\u8865 / \u5BF9\u9F50\u63A5\u529B\u91CC\u7684\u4E0B\u4E00\u68D2\u7761\u4E0B\uFF0C\u63A5\u529B\u91CC\u7F3A\u7761\u4E0B\u65F6\u4E5F\u4F1A\u6309\u5B83\u81EA\u52A8\u8865\u4E0A\uFF08\u624B\u52A8\u53E6\u5B9A\u7684\u7761\u4E0B\u4E0D\u8986\u76D6\uFF09\u3002\u5B9E\u9645\u9192\u7761\u770B\u4E0A\u9762\u7684\u9192\u7761\u65E5\u5386\u4E0E\u63A5\u529B\uFF08set_next_wake_sleep\uFF09\uFF1B\u4E0B\u9762\u7684\u65E7\u8868\u4ECD\u53EF\u6539\u3002") }) : null,
             /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "note", children: term('\u4F5C\u606F\u8868\u4E0D\u7ED1\u54EA\u5F20\u684C\uFF1A\u5168\u5C4B\u540C\u4E00\u4EFD\uFF0C\u5404\u684C\u90FD\u53EF\u8BFB\uFF0C\u53EA\u6709\u5F53\u524D\u4E3B\u684C\u80FD\u6539\uFF08\u5DE5\u5177 add_schedule / update_schedule / remove_schedule / plan_today / set_tomorrow_wake\uFF09\u30021.6.0 \u8D77\u5206\u5E95\u8868\u4E0E\u5F53\u5929\uFF1A\u6BCF\u5929\u7B2C\u4E00\u6B21\u9192\u6765\u540E\u53EF\u4EE5\u6309\u4ECA\u5929\u6392\uFF0C\u9ED8\u8BA4\u6539\u4ECA\u5929\uFF08\u7B2C\u4E00\u6B21\u6539\u4F1A\u5148\u6284\u4E00\u4EFD\u5E95\u8868\u6210\u4ECA\u5929\u7684\u8349\u7A3F\uFF0C\u4E0D\u52A8\u5E95\u8868\uFF09\uFF1B\u60F3\u6539\u957F\u671F\u5E95\u8868\u4F20 scope="base"\u30021.6.1 \u8D77\u9192\u6765 / \u7761\u89C9 / \u5403\u996D\u4E09\u7C7B\u5730\u57FA\u53EF\u4EE5\u5404\u81EA\u9009\u300C\u7167\u65E7\u300D\u6216\u4ECA\u5929\u6539\u4E00\u4E0B\uFF1A\u7528 plan_today \u9009\uFF0C\u7167\u65E7\u7684\u9879\u8DDF\u7740\u5E95\u8868\u5F53\u524D\u503C\u8D70\uFF1B\u4E09\u9879\u90FD\u7167\u65E7\u4E5F\u7B97\u4ECA\u5929\u6392\u8FC7\u3002\u65F6\u95F4 + \u4E8B\u4EF6 + \u7BA1\u7406\u5458\u662F\u5426\u53EF\u89C1\uFF1B\u540C\u4E00\u5F20\u8868\u91CC\u540C\u4E00 HH:mm \u53EA\u80FD\u6709\u4E00\u6761\u3002\u5230\u70B9\u53EA\u4F1A\u63D0\u9192\u4E3B\u4F1A\u8BDD\u2014\u2014\u53EA\u662F\u63D0\u9192\uFF0C\u4E0D\u662F\u4EFB\u52A1\uFF1B\u5403\u996D\u63D0\u9192\u65F6\u53BB\u753B\u753B\u3001\u5199\u4E66\u4E5F\u53EF\u4EE5\u3002') }),
             /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "note", children: term("\u5730\u57FA\u81EA\u5E26\u7559\u767D\uFF1A\u8D77\u5E8A 15 \u5206\u949F\u3001\u6BCF\u987F\u5403\u996D 30 \u5206\u949F\u3001\u7761\u89C9\u5230\u9192\u6765\u81F3\u5C11 5 \u5C0F\u65F6\uFF1B\u5730\u57FA\u5F7C\u6B64\u4E0D\u91CD\u53E0\uFF0C\u7761\u89C9\u5230\u9192\u6765\u8FD9\u4E00\u6574\u6BB5\u4E0D\u6392\u81EA\u7531\u6761\u76EE\uFF08\u8D77\u5E8A / \u5403\u996D\u7684\u7559\u767D\u91CC\u53EF\u4EE5\u653E\u81EA\u7531\u6761\u76EE\uFF09\u3002\u6BCF\u5929\u65E5\u7EC8\u4F1A\u8F7B\u8F7B\u95EE\u4E00\u53E5\u300C\u660E\u5929\u8981\u4E0D\u8981\u665A\u70B9\u8D77\u5E8A\uFF1F\u300D\uFF0C\u8BF4\u597D\u4E86\u53EA\u6539\u660E\u5929\u4E00\u5929\u3002") }),
             /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("p", { className: "note", children: term("\u9519\u8FC7\u6CA1\u9001\u5230\u7684\u63D0\u9192\uFF08\u5403\u996D / \u81EA\u7531\u7EB8\u6761\uFF09\u4F1A\u5728\u4E3B\u4F1A\u8BDD\u4E0B\u6B21\u9192\u6765\u6216\u56DE\u5230\u4E3B\u684C\u65F6\u5408\u6210\u4E00\u4EFD\u8865\u4E0A\uFF1B\u7761\u89C9\u9519\u8FC7\u4E86\u4E0D\u8865\u3002\u5DF2\u7ECF\u9001\u5230\u3001\u53EA\u662F\u6CA1\u7167\u505A\u7684\uFF0C\u4E0D\u8FFD\u4E5F\u4E0D\u8865\u2014\u2014\u63D0\u9192\u4E0D\u662F\u4EFB\u52A1\u3002") }),
@@ -25022,6 +25028,7 @@ ${next}
       "        dayStartHour: " + config.dayStartHour,
       "        backupSinceHour: " + config.backupSinceHour,
       "        dedupWindowMs: " + config.dedupWindowMs,
+      "        sleepLeadMinutes: " + config.sleepLeadMinutes,
       "        compaction:",
       "          enabled: " + config.compaction.enabled,
       "          thresholdRatio: " + config.compaction.thresholdRatio,
@@ -25079,6 +25086,7 @@ ${next}
         /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(KV, { k: "catchUpOnStart", v: String(config.catchUpOnStart), mono: true }),
         /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(KV, { k: "dedupWindowMs", v: config.dedupWindowMs, mono: true }),
         /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(KV, { k: "aiTouchWindowMs", v: config.aiTouchWindowMs, mono: true }),
+        /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(KV, { k: "sleepLeadMinutes", v: `\u63D0\u524D ${config.sleepLeadMinutes} \u5206\u949F\uFF082\u20135\uFF09` }),
         /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(KV, { k: "watchIntervalMs", v: config.watchIntervalMs, mono: true }),
         /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(KV, { k: "mainSessionId\uFF08\u65E7\u914D\u7F6E\u515C\u5E95\uFF09", v: config.mainSessionId || "\uFF08\u672A\u8BBE\uFF1B\u6309\u8FD0\u884C\u671F\u6307\u9488/\u81EA\u52A8\u9009\u62E9\uFF09", mono: true }),
         /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(KV, { k: "adminOpenPrefix", v: config.adminOpenPrefix, mono: true }),
@@ -26009,7 +26017,7 @@ ${next}
   // multi-desk-1.3.0-work/dsh-ru-wo-su-shu/client/src/Cover.tsx
   var import_react21 = __toESM(require_react(), 1);
   var import_jsx_runtime21 = __toESM(require_jsx_runtime(), 1);
-  var VERSION = true ? "0.4.1" : "dev";
+  var VERSION = true ? "0.7.0" : "dev";
   function Cover(props) {
     const enterRef = (0, import_react21.useRef)(null);
     const { branding } = useBranding();
@@ -26147,11 +26155,13 @@ ${next}
       catchUpOnStart: true,
       dedupWindowMs: 18e4,
       aiTouchWindowMs: 15e3,
+      sleepLeadMinutes: 5,
       watchIntervalMs: 1e4,
       mainSessionId: "",
       adminOpenPrefix: "!admin-open",
       weeklyReview: { enabled: true, weekday: 0, time: "20:00" },
-      features: { fileChanged: true, memorySegments: true, keyringTiers: true, constitutionGuard: true, constitutionInject: false, returningPage: true }
+      features: { fileChanged: true, memorySegments: true, keyringTiers: true, constitutionGuard: true, constitutionInject: false, returningPage: true, keyringCue: true },
+      keyringCue: { dailyLimit: 3 }
     },
     rofm: { lastRunAt: "2026-12-14 23:55", nextRunAt: "\u4ECA\u5929 23:55", window: "2026-12-13 17:00 \u2192 2026-12-14 23:55", catchUp: false },
     counts: { originals: 12, originalDays: 6, segments: 17, shared: 6, private: 7 },
@@ -26609,11 +26619,11 @@ ${next}
   var MOCK_AUDIT_GROUPS = {
     access: ["private-diary-ai-access", "private-diary-ai-write-detected", "persona-ai-access", "persona-ai-write-detected", "space-ai-access", "space-ai-write-detected", "admin-open-confirmed", "admin-open-agreed"],
     declared: ["admin-open-declared", "admin-open-declared-only", "admin-open-paired", "admin-open-blocked", "admin-open-stripped", "keyring-tier-requested"],
-    write: ["private-diary-write", "private-diary-admin-change", "shared-diary-write", "file-imported", "memory-segment-written", "persona-write", "persona-imported", "persona-import-reverted", "persona-admin-change", "impression-observed", "impression-consolidated", "human-impression-written", "habit-checked-in", "space-admin-change", "space-file-written", "home-named", "keyring-register", "keyring-set-tier", "keyring-tier-agreed", "keyring-tier-denied", "keyring-tier-cancelled", "house-move-exported"],
+    write: ["private-diary-write", "private-diary-admin-change", "self-note-left", "self-note-cleared", "shared-diary-write", "file-imported", "memory-segment-written", "persona-write", "persona-imported", "persona-import-reverted", "persona-admin-change", "impression-observed", "impression-consolidated", "human-impression-written", "habit-checked-in", "space-admin-change", "space-file-written", "home-named", "keyring-register", "keyring-set-tier", "keyring-tier-agreed", "keyring-tier-denied", "keyring-tier-cancelled", "house-move-exported"],
     guard: ["constitution-write-denied", "self-destruct-denied", "blackbox-access-denied", "main-desk-denied"],
     rofm: ["rofm-run", "rofm-run-failed"],
     compaction: ["compaction-run", "compaction-failed", "compaction-unsupported"],
-    settings: ["terms-changed", "daily-at-changed", "schedule-added", "schedule-updated", "schedule-removed", "schedule-day-planned", "schedule-relay-set", "schedule-open-agreed", "schedule-reminder", "schedule-reminder-missed", "schedule-catchup-injected", "tomorrow-wake-set", "tomorrow-wake-cleared", "day-end-wake-question", "returning-injected", "compaction-settings-changed", "weekly-review-changed"],
+    settings: ["terms-changed", "daily-at-changed", "schedule-added", "schedule-updated", "schedule-removed", "schedule-day-planned", "schedule-relay-set", "schedule-relay-synced", "schedule-open-agreed", "schedule-reminder", "schedule-reminder-missed", "sleep-winddown", "sleep-winddown-missed", "schedule-catchup-injected", "tomorrow-wake-set", "tomorrow-wake-cleared", "day-end-wake-question", "returning-injected", "keyring-cue-injected", "compaction-settings-changed", "weekly-review-changed"],
     constitution: ["constitution-placed", "constitution-draft-proposed", "constitution-signed", "constitution-activated", "constitution-draft-rejected", "house-move-export-requested", "house-move-export-approved", "house-move-export-denied", "house-move-export-cancelled"],
     frontDesk: ["front-desk-requested", "front-desk-changed", "front-desk-rejected", "front-desk-cancelled", "front-desk-expired", "front-desk-stale", "front-desk-emergency-changed", "front-desk-pointer-cleared", "front-desk-templates-changed", "front-desk-notice", "front-desk-agent-move-limited"],
     desk: ["go-to-desk-started", "go-to-desk-returned", "go-to-desk-failed", "desk-delegation-sent", "desk-delegation-replied", "desk-delegation-failed"],
@@ -26664,7 +26674,8 @@ ${next}
     "desk-notes-injected",
     "rest-letter-left",
     "rest-letter-retracted",
-    "rest-letters-injected"
+    "rest-letters-injected",
+    "keyring-cue-injected"
   ])];
   var MOCK_AUDIT_ALL_GROUPS = { ...MOCK_AUDIT_GROUPS, security: MOCK_SECURITY_KINDS, behavior: MOCK_BEHAVIOR_KINDS };
   function createMockService() {
@@ -26798,7 +26809,7 @@ ${next}
       const y = day.d.slice(0, 4);
       const m = day.d.slice(5, 7);
       const d = day.d.slice(8, 10);
-      const cn = `${y}\u5E74${Number(m)}\u6708${Number(d)}\u65E5`;
+      const cn = `${y}\u5E74${m}\u6708${d}\u65E5`;
       if (layer === "\u8868") return `\u6863\u6848\u697C/\u4E00\u5C42/${y}\u5E74\u2014${m}\u6708/${cn}\u2014\u8868.md`;
       if (layer === "\u91CC") return `\u6863\u6848\u697C/\u4E00\u5C42/${y}\u5E74\u2014${m}\u6708/${cn}\u2014\u91CC.md`;
       if (layer === "shared") return `\u6863\u6848\u697C/\u4E09\u5C42/${cn}.md`;
@@ -26808,7 +26819,8 @@ ${next}
     const relOfImported = (day) => {
       const y = day.d.slice(0, 4);
       const m = day.d.slice(5, 7);
-      const cn = `${y}\u5E74${Number(m)}\u6708${Number(day.d.slice(8, 10))}\u65E5`;
+      const d = day.d.slice(8, 10);
+      const cn = `${y}\u5E74${m}\u6708${d}\u65E5`;
       return `\u6863\u6848\u697C/\u4E00\u5C42/${y}\u5E74\u2014${m}\u6708/${cn}\u2014\u5BFC\u5165.md`;
     };
     const personaState = {
@@ -27206,7 +27218,7 @@ ${state.constitution.map((r, i) => `${i + 1}. ${r}`).join("\n")}
         }
         for (const day of state.days) {
           if (relOfImported(day) === rel) {
-            const body = `# ${day.d.slice(0, 4)}\u5E74${Number(day.d.slice(5, 7))}\u6708${Number(day.d.slice(8, 10))}\u65E5 \u2014 \u5BFC\u5165\u539F\u6587
+            const body = `# ${day.d.slice(0, 4)}\u5E74${day.d.slice(5, 7)}\u6708${day.d.slice(8, 10)}\u65E5 \u2014 \u5BFC\u5165\u539F\u6587
 
 > \u7531\u754C\u9762\u5BFC\u5165\uFF1Brofm \u4E0D\u4F1A\u8986\u76D6\u8FD9\u4E2A\u6587\u4EF6\u3002
 
@@ -27239,7 +27251,7 @@ ${day.importedText}
             };
           }
           for (const seg of day.segments ?? []) {
-            const segRel = `\u6863\u6848\u697C/\u4E8C\u5C42/${day.d.slice(0, 4)}\u5E74${Number(day.d.slice(5, 7))}\u6708${Number(day.d.slice(8, 10))}\u65E5-${seg.id.slice(-2)}.md`;
+            const segRel = `\u6863\u6848\u697C/\u4E8C\u5C42/${day.d.slice(0, 4)}\u5E74${day.d.slice(5, 7)}\u6708${day.d.slice(8, 10)}\u65E5-${seg.id.slice(-2)}.md`;
             if (segRel !== rel) continue;
             const content = `# \u8BB0\u5FC6\u6BB5 ${seg.id}
 
@@ -27468,7 +27480,7 @@ ${seg.tx}
             segments.push({
               id: seg.id,
               date: day.d,
-              path: `\u6863\u6848\u697C/\u4E8C\u5C42/${day.d.slice(0, 4)}\u5E74${Number(day.d.slice(5, 7))}\u6708${Number(day.d.slice(8, 10))}\u65E5-${seg.id.slice(-2)}.md`,
+              path: `\u6863\u6848\u697C/\u4E8C\u5C42/${day.d.slice(0, 4)}\u5E74${day.d.slice(5, 7)}\u6708${day.d.slice(8, 10)}\u65E5-${seg.id.slice(-2)}.md`,
               keywords: seg.kw,
               summary: seg.tx,
               match: 3,
@@ -28195,7 +28207,7 @@ ${after}`;
           const id = `${params.date.replace(/-/g, "")}-${String(seq).padStart(2, "0")}`;
           day.segments = [...day.segments ?? [], { id, kw: params.keywords ?? [], tx: params.content }];
           day.segs = seq;
-          path = `\u6863\u6848\u697C/\u4E8C\u5C42/${day.d.slice(0, 4)}\u5E74${Number(day.d.slice(5, 7))}\u6708${Number(day.d.slice(8, 10))}\u65E5-${String(seq).padStart(2, "0")}.md`;
+          path = `\u6863\u6848\u697C/\u4E8C\u5C42/${day.d.slice(0, 4)}\u5E74${day.d.slice(5, 7)}\u6708${day.d.slice(8, 10)}\u65E5-${String(seq).padStart(2, "0")}.md`;
         } else if (params.layer === "layer3") {
           appended = Boolean(day.sharedAdmin);
           day.sharedAdmin = `${day.sharedAdmin ? day.sharedAdmin + "\n\n" : ""}\u3014\u5BFC\u5165\uFF1A${name}\u3015
@@ -28263,6 +28275,7 @@ ${params.content}`;
           catchUpOnStart: meta.catchUpOnStart,
           dedupWindowMs: meta.dedupWindowMs,
           aiTouchWindowMs: meta.aiTouchWindowMs,
+          sleepLeadMinutes: meta.sleepLeadMinutes,
           watchIntervalMs: meta.watchIntervalMs,
           mainSessionId: meta.mainSessionId,
           adminOpenPrefix: meta.adminOpenPrefix,
@@ -29056,7 +29069,7 @@ ${rulesNow.map((r, i) => `${i + 1}. ${r}`).join("\n")}
     return out;
   }
   function renderLayer(day, layer) {
-    const cn = `${day.d.slice(0, 4)}\u5E74${Number(day.d.slice(5, 7))}\u6708${Number(day.d.slice(8, 10))}\u65E5`;
+    const cn = `${day.d.slice(0, 4)}\u5E74${day.d.slice(5, 7)}\u6708${day.d.slice(8, 10)}\u65E5`;
     if (layer === "shared") {
       return `# \u5171\u540C\u65E5\u8BB0 ${cn}
 

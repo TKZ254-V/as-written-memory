@@ -32,10 +32,11 @@ const IMPORT_LAYERS: { id: ImportLayer; name: string; hint: string; literal?: bo
 	{ id: 'layer4', name: '四层 私人日记（智能体）', hint: '追加；这是管理员侧修改，会递小纸条给主会话' },
 ]
 
+/** YYYY-MM-DD → YYYY年MM月DD日：保留月 / 日的两位补零，和档案楼文件名（如 2026年11月01日—表.md）同一口径。 */
 const cnDate = (date: string) => {
 	const y = date.slice(0, 4)
-	const m = Number(date.slice(5, 7))
-	const d = Number(date.slice(8, 10))
+	const m = date.slice(5, 7)
+	const d = date.slice(8, 10)
 	return y + '年' + m + '月' + d + '日'
 }
 

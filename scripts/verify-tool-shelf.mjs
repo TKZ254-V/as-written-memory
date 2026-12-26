@@ -131,8 +131,8 @@ function makeWorld() {
 const worlds = []
 try {
 	// ── 1. 分组覆盖与描述 ─────────────────────────────────────────────
-	check('工具单分组覆盖 47 个基础工具、互不重复', baseToolNames.length === 47 && new Set(baseToolNames).size === 47)
-	check('core 有 9 个开局工具', TOOL_GROUPS.find((g) => g.id === CORE_GROUP_ID)?.tools.length === 9)
+	check('工具单分组覆盖 48 个基础工具、互不重复', baseToolNames.length === 48 && new Set(baseToolNames).size === 48)
+	check('core 有 10 个开局工具', TOOL_GROUPS.find((g) => g.id === CORE_GROUP_ID)?.tools.length === 10)
 	check('分组共 9 组（core + 8 组按需）', TOOL_GROUPS.length === 9)
 	check('主桌专用清单含 write_persona / set_next_wake_sleep / move_front_desk', MAIN_ONLY_TOOLS.has('write_persona') && MAIN_ONLY_TOOLS.has('set_next_wake_sleep') && MAIN_ONLY_TOOLS.has('move_front_desk'))
 
@@ -160,7 +160,7 @@ try {
 
 		const mainShow = await shelf.tool.execute({}, { name: SHELF_TOOL_NAME, agent: main })
 		check('主桌 show：9 组都在，core 是 loaded', mainShow.groups.length === 9 && mainShow.hand.includes(CORE_GROUP_ID) && mainShow.groups.find((g) => g.id === CORE_GROUP_ID)?.loaded === true)
-		check('主桌开局可见 core 的 9 个工具', mainShow.groups.find((g) => g.id === CORE_GROUP_ID)?.tools.length === 9)
+	check('主桌开局可见 core 的 10 个工具', mainShow.groups.find((g) => g.id === CORE_GROUP_ID)?.tools.length === 10)
 		check('主桌开局：core 不被 deny，schedule 被 deny', !main.activeDeny.includes('read_persona') && !main.activeDeny.includes('write_persona') && !main.activeDeny.includes('recall') && main.activeDeny.includes('add_schedule') && main.activeDeny.includes('go_to_desk'))
 		check('主桌不能拿侧桌专用 leave_side_note', !mainShow.groups.find((g) => g.id === 'desks')?.tools.includes('leave_side_note'))
 

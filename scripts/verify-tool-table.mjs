@@ -4,7 +4,7 @@
  *
  *   node scripts/verify-tool-table.mjs
  *
- * 只看说明文字：基础 47 个工具 + 0.3.0 的 tool_shelf = 48 个；参数结构锁定；
+ * 只看说明文字：基础 48 个工具 + 0.3.0 的 tool_shelf = 49 个；参数结构锁定；
  * 顶层说明与参数说明都保持在减重后的量级。用临时目录，不碰真实数据。
  */
 import { createHash } from 'node:crypto'
@@ -35,12 +35,13 @@ const BASELINE_PARAM_CHARS = 2339
 // 0.3.0 加了工具单 + 人格历史 / 退房选择的少量参数说明；仍要求明显轻于 0.1.0 基线。
 const TOP_CHARS_LIMIT = 6400
 const PARAM_CHARS_LIMIT = 2100
-const STRUCT_SIG = '6d3bcf585c84bb98ebec2064bc0c37871a301db0c06facd0ff9524d47ff848d4'
+const STRUCT_SIG = 'b9eb70d2d8a2b8be43a26b8d63801a5ad28c3f92f25283b12d69d7766dcc7a8c'
 const EXPECTED_NAMES = [
 	'add_schedule', 'agree_checkout', 'agree_constitution', 'agree_front_desk', 'agree_house_move',
 	'agree_memory_rest_open', 'agree_open', 'agree_public_room_delete', 'agree_schedule', 'agree_tier_change',
 	'cancel_delete_public_room', 'compact_now', 'delete_public_file', 'diary_review', 'front_desk_status',
 	'go_to_desk', 'keyring_list', 'keyring_register', 'keyring_set_tier', 'leave_side_note',
+	'leave_self_note',
 	'list_public_rooms', 'list_schedule', 'list_space_files', 'move_front_desk', 'name_home', 'plan_today',
 	'propose_constitution', 'put_public_file', 'put_space_file', 'read_persona', 'read_public_file',
 	'read_space_file', 'recall', 'remove_schedule', 'request_checkout', 'request_delete_public_room',
@@ -62,6 +63,7 @@ const ANCHORS = {
 	plan_today: ['三项都照旧也算今天排过'],
 	go_to_desk: ['主桌不动', 'waitSeconds'],
 	set_next_wake_sleep: ['醒睡接力', '一次只定下一个还没到的节点'],
+	leave_self_note: ['≤200字', '默认对管理员隐藏', 'clear=true'],
 }
 
 const silent = { info() {}, warn() {}, error() {} }
@@ -96,7 +98,7 @@ try {
 	const tools = [...baseTools, shelf.tool]
 
 	const names = tools.map((t) => t.name).sort()
-	check('工具 48 个（基础 47 + 0.3.0 工具单 tool_shelf）、名单固定', tools.length === 48 && JSON.stringify(names) === JSON.stringify([...EXPECTED_NAMES].sort()), names.join(', '))
+	check('工具 49 个（基础 48 + 0.3.0 工具单 tool_shelf）、名单固定', tools.length === 49 && JSON.stringify(names) === JSON.stringify([...EXPECTED_NAMES].sort()), names.join(', '))
 
 	const clean = (v) => {
 		if (Array.isArray(v)) return v.map(clean)
@@ -145,7 +147,7 @@ try {
 		check(`关键边界仍在：${name}`, Boolean(tool) && missing.length === 0, missing.join(' / '))
 	}
 
-	// 工具表语气：所有 48 个工具都有说明，没有空洞。
+	// 工具表语气：所有 49 个工具都有说明，没有空洞。
 	check('每个工具都还有说明（没有把该说的话删光）', tools.every((t) => [...t.description].length >= 20))
 } finally {
 	try {

@@ -346,6 +346,8 @@ export interface ConfigView {
 	catchUpOnStart: boolean
 	dedupWindowMs: number
 	aiTouchWindowMs: number
+	/** 睡前缓冲：睡觉前多少分钟先递一句准备提醒（2–5 分钟） */
+	sleepLeadMinutes: number
 	watchIntervalMs: number
 	mainSessionId: string
 	adminOpenPrefix: string

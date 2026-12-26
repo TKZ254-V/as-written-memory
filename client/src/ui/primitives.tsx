@@ -79,10 +79,13 @@ const KIND_LABEL: Record<string, string> = {
 	'schedule-added': '作息表加了一条',
 	'schedule-day-planned': '作息表排了今天',
 	'schedule-relay-set': '醒睡接力：定了下一棒',
+	'schedule-relay-synced': '醒睡接力：按作息表补了睡下',
 	'schedule-removed': '作息表删了一条',
 	'schedule-open-agreed': '主会话同意打开作息',
 	'schedule-reminder': '作息提醒',
 	'schedule-reminder-missed': '作息提醒没送到',
+	'sleep-winddown': '睡前缓冲提醒',
+	'sleep-winddown-missed': '睡前缓冲提醒没送到',
 	'schedule-catchup-injected': '补上的作息提醒',
 	'day-end-wake-question': '日终问一句',
 	'tomorrow-wake-set': '定了明天晚点起',
@@ -164,6 +167,9 @@ const KIND_LABEL: Record<string, string> = {
 	'rest-letter-left': '留了一句话到醒来',
 	'rest-letter-retracted': '撤回休息时留言',
 	'rest-letters-injected': '休息时留言已带到醒来',
+	'keyring-cue-injected': '递了一句钥匙扣线索',
+	'self-note-left': '睡前给明天的自己留了一句',
+	'self-note-cleared': '收回了还没看的睡前留话',
 }
 
 /** 记事簿与小纸条类型的中文名；称呼按当前设置替换。 */

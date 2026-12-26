@@ -1432,6 +1432,7 @@ export function SettingsView(props: ViewProps) {
 		'        dayStartHour: ' + config.dayStartHour,
 		'        backupSinceHour: ' + config.backupSinceHour,
 		'        dedupWindowMs: ' + config.dedupWindowMs,
+		'        sleepLeadMinutes: ' + config.sleepLeadMinutes,
 		'        compaction:',
 		'          enabled: ' + config.compaction.enabled,
 		'          thresholdRatio: ' + config.compaction.thresholdRatio,
@@ -1495,6 +1496,7 @@ export function SettingsView(props: ViewProps) {
 					<KV k="catchUpOnStart" v={String(config.catchUpOnStart)} mono />
 					<KV k="dedupWindowMs" v={config.dedupWindowMs} mono />
 					<KV k="aiTouchWindowMs" v={config.aiTouchWindowMs} mono />
+					<KV k="sleepLeadMinutes" v={`提前 ${config.sleepLeadMinutes} 分钟（2–5）`} />
 					<KV k="watchIntervalMs" v={config.watchIntervalMs} mono />
 					<KV k="mainSessionId（旧配置兜底）" v={config.mainSessionId || '（未设；按运行期指针/自动选择）'} mono />
 					<KV k="adminOpenPrefix" v={config.adminOpenPrefix} mono />

@@ -4,6 +4,54 @@
 
 > 版本线说明：**0.1.0 起是公开发行版**；下方 1.0.0–1.7.2 是公开发行前的内部迭代，保留作历史，不与 0.x 连续比较版本号。0.1.0 以内部版 1.7.2 为基线，功能不删。
 
+## 0.7.0（2026-12-26）睡前缓冲：到点前 2–5 分钟先提醒，让入睡有个过程
+
+- **为什么**：睡觉不该到点直接关停。到点前先给 2–5 分钟收尾，再从「开始准备睡」走到「到点去睡」；这 2–5 分钟仍是醒着，不算休息段、不锁输入。
+- **提前提醒**：醒睡接力的下一棒是还没到点的 `sleep`，且距睡觉时间只剩 `sleepLeadMinutes`（默认 5，配置 2–5）分钟、这一棒还没提前提醒过时，调度器先唤醒主桌（冷着的话），发一条 `sleep-winddown`：摘要「睡前缓冲：还有约 N 分钟到 HH:mm 睡觉」；正文「……离 HH:mm 的睡觉时间还有约 N 分钟。可以开始收一收手里的事，慢慢准备睡了；到 HH:mm 再真正去睡。（这只是提前提醒，不是任务；要不要现在收尾，由你自己决定。）」N 按实际剩余分钟向上取整（5…1）。
+- **到点才休息**：提前的 2–5 分钟 `restNow` 仍为 false、输入不锁；到 `sleep` 时间照旧发 `schedule-reminder` 并进入休息段；醒来 / 吃饭 / 自由条目提醒不变。
+- **只提醒一次，只对下一棒**：醒睡接力事件新增 `windDownNotifiedOn`（记事件日期）；同一棒只提醒一次；下一棒是 `wake`、已在休息段 / 已过点 / 还早都不提醒。改了睡下时间会把旧记录清零、按新时间重新提醒；同一时间重设不重复。
+- **没送到不补**：`queueOnFailure: false`；主桌不在线 / 投递失败记 `sleep-winddown-missed`（`catchUp:false`），不写 `运行/pending-notices.jsonl`、不进 `运行/schedule-missed.json`、不重试；到点仍照常提醒。冷主桌会先 `ensureDefaultTargetAwake`；恢复失败按 missed 处理。
+- **旧表模式不变**：只在醒睡接力启用时生效；未启用接力的家仍照旧表到点提醒睡觉，不插播、不产生休息段。工具仍 49、远端仍 75 / 写 45；无迁移。
+- **配置 / 审计 / 界面**：顶层配置新增 `sleepLeadMinutes`（默认 5，2–5，超界收拢；设置页只读展示 + 可复制 YAML）；新审计 kind `sleep-winddown` / `sleep-winddown-missed`，记事簿标签「睡前缓冲提醒」「睡前缓冲提醒没送到」；mock 分组与标签同步。
+- **文件 / 验证**：新增 `scripts/verify-sleep-winddown.mjs`（`npm run verify:sleep-winddown`，**78 项**）；改 `lib/{config,schedule-relay,scheduler,ui-service}.js`、`client/src/{types.ts,ui/primitives.tsx,ui/settings.tsx,mock/dataset.ts,mock/service.ts}`、`package.json` / `package-lock.json`（0.7.0）、`cordis.patch.yml`、`README.md`、本文件。`verify-sleep-winddown` **78 / 0**、`verify-sleep-sync` 32 / 0、`verify-relay` 47 / 0、`verify-returning` 417 / 0、`verify-tool-table` 20 / 0、`verify-tool-shelf` 37 / 0；其余回归全过；`node --check` 76 个文件；构建 `lib/client.js` **811,758 B** / UI 原型 **1,481,394 B** / 醒来页 **26,441 B**。
+- **真机**：0.7.0 于 08:04:00 重载（`plugin-loaded`）；真实 23:25 提前提醒待当晚验证（临时根覆盖，见测试记录）。同时 **0.6.0 的睡前留一句已在真机成立**：12-26 08:00 第一次醒来的醒来页第一行实际出现 `你睡前留了一句：「……」`；`运行/self-note.json` 已收起、`returning.json` `lastDay=2026-12-26`、真实 `returning-injected` 于 00:00:14.928Z 记下。详见 [发版前测试记录-0.7.0.md](./发版前测试记录-0.7.0.md)。
+
+## 0.6.0（2026-12-25）睡前留一句：今天的你，给下一次醒来的自己留句话
+
+- **新增**：`leave_self_note` 工具（仅当前主桌，加入 core：core 9 → 10；基础工具 47 → 48，总计 **49**）。可给下一次第一次醒来的自己留一句睡前话（≤200 字，可写可不写）；工具参数 `content` 留一句、`clear: true` 收回还没看的那句。不写就没有醒来页第一行，不显示空位、不提醒、不计数。
+- **醒来页第一行**：真正投给主会话的醒来页在 `<system-reminder>` 后第一行放 `你睡前留了一句：「……」`，然后才是日期行；只出现一次，看后收起。`buildReturningPage` 新增可选 `selfNote`；**管理员 `returningPreview` 不传**，所以预览完全不显示（不占位、不消耗），响应里没有留话字段。换行 / 连续空白收成一行；不带时间戳 / 计数。
+- **目标日**：今天已投过醒来页（`运行/returning.json` 的 `lastDay` 是今天）→ 明天；今天还没投过（如 00:30 未睡）→ 今天（下一次醒来）；投递按 `targetDay <= 当天` 取，中间某天没投成也会在下一次第一次醒来出现。再写会替换还没看的那句；已看过的不留副本。
+- **默认对管理员隐藏**：正文只存 `运行/self-note.json`（一条 pending）；不进档案楼 / 索引 / recall / 人格，不生成通知。记事簿新增 `self-note-left`（`targetDay / chars / replaced`）与 `self-note-cleared`（`cleared`），**不记正文**；`returning-injected` 也不记正文。写守卫拦手改 `运行/self-note.json`（`main-desk-denied` / `self-note-state-write`）；只读不拦。**不是加密**：正文会进入主会话醒来页上下文与 DSH 会话日志，磁盘明文；本版没有管理员查看入口。
+- **投递异常**：领取留话后若醒来页构造 / 投递异常，`restoreSelfNote` 放回；期间新写的不覆盖；下一步重试还能看到。
+- **文件 / 验证**：新增 `lib/self-note.js`、`scripts/verify-self-note.mjs`（41 项）；改 `lib/{paths,returning,hooks,tools,tool-shelf,ui-service}.js`、`client/src/{ui/primitives.tsx,mock/service.ts}`（重建 `lib/client.js`）、`scripts/{verify-tool-table,verify-tool-shelf,verify-relay,verify-returning}.mjs`、`package.json` / `package-lock.json`、`cordis.patch.yml`、`README.md`、本文件。`verify-self-note` **41 / 0**、`verify-tool-table` **20 / 0**、`verify-tool-shelf` **37 / 0**、`verify-returning` 417 / 0、`verify-relay` 47 / 0、keyring / sleep / 其余回归与压测全过；`node --check` 73 个文件；构建 `lib/client.js` **811,273 B** / UI 原型 **1,480,897 B** / 醒来页 **26,441 B**。真机 15:07:33 重载 0.6.0，15:07:43 实际为 2026-12-26 留了一句（37 字；不公开正文），audit 无正文；尚未真实经历 12-26 醒来页第一行。详见 [发版前测试记录-0.6.0.md](./发版前测试记录-0.6.0.md)。
+
+## 0.5.1（2026-12-25）修档案楼在单数月 / 单数日（1–9）读不到文件
+
+- **问题**：档案楼文件名按补零口径（`2026年11月01日—表.md`、`2026年11月01日-01.md`、`2026年11月01日.md`，服务端 `lib/util.js` 的 `cnDate` 直接取字符串里的月 / 日两位）；客户端 `client/src/ui/archive.tsx` 的 `cnDate` 之前用 `Number()` 把月日转成数字，前导零被吃掉，拼出 `2026年11月1日—表.md`。结果 **11 月 1–9 日**（以及任何 1–9 月 / 1–9 日）的档案文件都在、界面却「读不到」；10–12 月与两位数的日子没问题。
+- **修复**：客户端 `cnDate` 保留 `date.slice(5, 7)` / `date.slice(8, 10)` 两位（与 `lib/util.js` 同口径）；`client/src/mock/service.ts` 里同类的日期路径也改为补零。界面显示的日期随之与文件名一致（如「2026年11月01日」）。影响范围覆盖一层表 / 里 / 旧导入、二层记忆段、三层共同日记、四层私人日记。
+- **验证**：从 `archive.tsx` 提取真实 `cnDate` 与 `lib/util.js` 的 `cnDate` 及 `paths.originalTable / segment` 对 `2026-11-01`、`2026-11-09`、`2026-01-05`、`2026-09-09` 等逐一比对全部一致；mock 预览 + Edge headless 走查（内存里把示例日改成 11-01、默认月 2026-11，不改磁盘）**7 / 0**：一层表读到对话、二层记忆段读到 `20261215-01`、无 console.error；全量回归与压测全过（`verify-keyring-cue` 50 / 0、`stress-keyring-cue` 19 / 19、`verify-sleep-sync` 32 / 0、`verify-returning` 417 / 0 等）；`node --check` 71 个文件；三项构建 `lib/client.js` **811,045 B** / UI 原型 **1,480,665 B** / 醒来页 **26,441 B**；真机 12:36:06 重载 0.5.1（`plugin-loaded`）。真实数据根只有 12 月，没有 11 月文件可在真机点；11-01 场景由源码 / 路径对比与 mock UI 走查覆盖。详见 [发版前测试记录-0.5.1.md](./发版前测试记录-0.5.1.md)。
+- **接口 / 文件**：纯客户端 + mock 路径；工具仍 48、远端仍 75 / 写 45；无数据迁移、无新审计。改 `client/src/ui/archive.tsx`、`client/src/mock/service.ts`（重建 `lib/client.js` 与两项预览）、`package.json` / `package-lock.json`、`cordis.patch.yml`、`README.md`、`CHANGELOG.md`；0.5.1 文档随包，0.5.0 文档归档。
+
+## 0.5.0（2026-12-25）钥匙扣线索（Keyring Cue）：命中温 / 冷档词时，递一句线索
+
+> 在 0.4.2 之上加入钥匙扣线索（设计定稿 2026-12-25）；**0.4.2 的作息表睡觉自动补接力完整保留**。实施方交付的「0.4.2 钥匙扣线索」包以 0.4.1 为底，会回退 0.4.2 的睡觉自动补接力、同名撞版本，且中文文档 / 预览文件名乱码；0.5.0 只把它的线索功能合入当前 0.4.2 工作副本，不采用那个版本号与损坏的包结构。
+
+- **新增**：`lib/keyring-cue.js`。真人消息里出现钥匙扣上的温 / 冷档关键词时，在 `agent/pre-step` 给那条**新增真人消息**后面挂一句线索：`（钥匙扣线索：这句话提到了钥匙扣上的“海边”，要不要翻由你。）`。只递指针不附正文、不带计数 / 时间戳、不改原话、历史回合不动；不自动召回、不唤醒、不催回复。系统注入 / 小纸条 / 合成消息（`source.kind !== 'user'`）不参与匹配。
+- **命中与排除**：仅 `warm` / `cold` 档触发，热 / 沉档静默；关键词必须挂在至少一段 `档案楼/二层` 的可翻记忆段上（索引为空时只读扫二层、不写索引）。标「不想提起」的记忆段所挂关键词整词不触发；只存在于 `阁楼/` 的关键词不触发，与 `recall` 默认口径一致。多条消息逐条各挂一句；单条命中多个词只递一句（出现位置靠前优先 → 温档优先 → 词更长优先 → 登记顺序）。纯字符串匹配，确定性、可对账。
+- **算一次，冻住**：`运行/keyring-cue.json` 记录当日计数 / 已递词 / 已投递过的 `messageId`，加文内固定标记 `（钥匙扣线索：` 双重幂等；重放 / 重载 / 重试都跳过，已标注消息原样通过不重算。领取 `claimKeyringCues` 在 `agent/pre-step` 同步段持写锁原子完成「读状态 → 规划 → 写状态」，并发 pre-step 串行，守住每日上限与同词每天一次；下游抛错 / 返回非 enter 时 `releaseKeyringCueClaims` 归还 messageId、当日计数与已递词（同词还有别的投递记录则保留）；成功进入步骤后才写 `keyring-cue-injected` 审计。
+- **节流与性能**：同词每天最多一次；每日最多 `config.keyringCue.dailyLimit` 条（默认 3，建议 3–5，范围 1–10）；跨配置时区自然日重置；已投递消息记录保留 30 天。资格词按索引 / 钥匙扣 / 不想提起三份文件的 mtime+size 缓存（最多 32 个根），文件没变不重复解析索引；额度用完或消息已标过时跳过资格计算。
+- **审计 / 开关 / 守卫**：新审计 kind `keyring-cue-injected`（`messageId / keyword / tier / text / day / sessionId`，归行为记录）；`config.features.keyringCue` 默认 `true`，设为 `false` 完全静默（供开一周 / 关一周自身对照）；直接写 `运行/keyring-cue.json` 被主桌写守卫拦下（`main-desk-denied` / `keyring-cue-state-write`）。开关是配置项，需改 profile 配置并重载，没有单独界面按钮；线索本身不内置「cue 后主动 recall」统计报表，只有审计事件可供分析。
+- **文件 / 验证**：新增 `lib/keyring-cue.js`、`scripts/verify-keyring-cue.mjs`、`scripts/stress-keyring-cue.mjs`；改 `lib/{config,hooks,paths,ui-service}.js`、`client/src/{ui/primitives.tsx,mock/dataset.ts,mock/service.ts}`（重建 `lib/client.js`）、`cordis.patch.yml`、`package.json` / `package-lock.json`、`README.md`、本文件。工具仍 48，远端方法仍 75 / 写 45；`verify-keyring-cue` **50 / 0**（含并发 5 项），`stress-keyring-cue` **19 / 19**，`verify-sleep-sync` **32 / 0**、`verify-returning` **417 / 0**、`verify-relay` **47 / 0** 等全量回归全过；`node --check` 71 个文件通过；`build-client` 等三项构建通过（`lib/client.js` **811,156 B** / UI 原型 **1,480,774 B** / 醒来页 **26,441 B**）。真机重载 0.5.0（`plugin-loaded` 12:06:06）与真实索引副本核对见 [发版前测试记录-0.5.0.md](./发版前测试记录-0.5.0.md)。
+
+## 0.4.2（2026-12-24）作息表睡觉自动补接力：到点不再靠记得接那一棒
+
+- **为什么**：休息段只看醒睡接力（`restNow`：最近一个已到点的接力节点是 `sleep`）。作息表的睡觉时间原来只作参考；到了 23:30，若今晚的 `sleep` 没在接力里，宿主会显示「不在休息段」。现在作息表睡觉会自动补 / 对齐这一棒。
+- **设 / 改睡觉时自动补 / 对齐**：`add_schedule`（`slot=sleep`）、`update_schedule`（睡觉条）、`plan_today`（传了 `sleep`，含 `same`）会按当前生效的睡觉时间补上或对齐下一棒睡下；工具返回多一个 `relaySync`（`added` / `updated` / `unchanged` / `skipped` + `reason` + `event`）。接力空着时，设睡觉会从这一棒睡下开始（`relayActive` 变 true）。下一棒是还没到点的 `wake` → 先不补（`next-wake-pending`）；已经在休息段 → 不追加（`resting`）；手动另定的睡下（如 14:00 小睡）→ 不覆盖（`future-sleep-other`）；只有「跟原来作息表一致、还没到点」的那棒会随改时间原地对齐。
+- **每天醒来后自动补**：接力启用后，调度器巡检（约 30 秒；与到点提醒同一条路径）发现「最近到点的是 wake、下一棒 sleep 还缺着」时，按当天生效的作息表睡觉时间自动补一棒（`via: 'scheduler'`）。所以醒来后不需要每天手动定「今晚睡下」。过了睡觉时间才补的，按当天那一棒补上并立刻进入休息段；睡下到点提醒照常发，「错过睡觉提醒不补发」不变。
+- **边界**：自动只补睡下，不替你定醒来——睡下后 / 日终仍要主桌用 `set_next_wake_sleep` 接下一次醒来（没接醒来前一直算休息段）。接力还没开始的家，巡检不会拿旧底表擅自启动接力；设一次作息表睡觉（或 `set_next_wake_sleep`）才启用。旧表的醒来仍是参考；旧表睡觉不再当独立提醒。`restNow` / 休息段输入框 / 提醒文案均未改。
+- **接口 / 文件**：工具仍 48、远端仍 75 / 写 45；无新工具 / 远端方法 / 数据文件 / 迁移；新审计 kind `schedule-relay-synced`（via `schedule-add` / `schedule-update` / `schedule-plan` / `scheduler`；记事簿标签「醒睡接力：按作息表补了睡下」）。新增 `scripts/verify-sleep-sync.mjs`（`npm run verify:sleep-sync`，32 项）；改 `lib/{schedule-relay,tools,scheduler}.js`、`client/src/{ui/primitives.tsx,ui/persona.tsx,mock/service.ts}`、`scripts/verify-returning.mjs`（416 → 417，并适配「设睡觉后接力自动启用」的醒来页断言）、`package.json` / `package-lock.json`（0.4.2）、`cordis.patch.yml`、`README.md`、`CHANGELOG.md`；0.4.2 文档随包，0.4.1 文档归档。
+- **验证**：`verify-sleep-sync` **32 / 0**、`verify-returning` **417 / 0**、`verify-relay` **47 / 0**、`verify-tool-table` **19 / 0**、`verify-tool-shelf` **37 / 0**、`verify-archive` **9 / 0**、`verify-attic` **65 / 0**、`verify-checkout-0.3` **117 / 0**、`verify-desk-digest` **15 / 0**、`verify-go-to-desk` **30 / 0**、`verify-persona-history` **84 / 0**、`verify-rest-dock` **51 / 0**、`verify-rofm-check` **20 / 0** 全部通过；`node --check` 68 个文件；三项构建 `lib/client.js` **810,969 B** / UI 原型 **1,480,581 B** / 醒来页 **26,441 B**。真机与未验证项见随包的 [发版前测试记录-0.4.2.md](./发版前测试记录-0.4.2.md)。
+
 ## 0.4.1（2026-12-24）日终一句留话与明日几点起；rofm 真正的自检
 
 - **日终提醒多一句**：`rofm` 日终归档成功（未被跳过）后的 `day-end-wake-question` 小纸条带上「**今天有想留下的话吗？有就写两句，没有就早点睡。另外明天打算几点起？**」。醒睡接力启用时：「今天到这儿了，早点休息。」+ 这句；旧表有醒来条时：「今天到这儿了。」+ 这句 + 原有 `set_tomorrow_wake` 提示；无醒来地基时同接力版。summary 统一为「今天到这儿了」。仍只递一次、不追问、不统计写没写；归档跳过（已有 rofm 在跑 / 封存）不递；周回顾提醒不变。
